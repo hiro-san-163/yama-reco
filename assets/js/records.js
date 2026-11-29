@@ -116,6 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
   
   function renderResults() {
     const filtered = cards.filter(card => {
+      const tags = (card.dataset.recordTags || '')
+        .split(',')
+        .map(tag => tag.trim());
+      if (!tags.includes('山行記録')) return false;
       if (areaFilter.value && card.dataset.recordArea !== areaFilter.value) return false;
       if (genreFilter.value && card.dataset.recordGenre !== genreFilter.value) return false;
       if (yearFilter.value && card.dataset.recordDate.slice(0, 4) !== yearFilter.value) return false;

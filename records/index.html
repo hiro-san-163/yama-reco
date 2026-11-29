@@ -123,6 +123,7 @@ title: 山行記録
     <a
   href="{{ post.url | relative_url }}"
   class="record-card-link"
+  data-record-tags="{{ post.tags | join: ',' | escape }}"
   data-record-date="{{ post.date_s }}"
   data-record-area="{{ post.area | escape }}"
   data-record-genre="{{ post.genre | escape }}">
