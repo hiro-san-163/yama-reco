@@ -47,30 +47,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
       button.addEventListener('click', () => {
         const isExpanded = button.getAttribute('aria-expanded') === 'true';
+        const currentCard = document.querySelector('.record-info');
+        const currentPhoto = document.querySelector('.record-main-image img');
+        const currentPhotoHeight = currentPhoto
+          ? Math.round(currentPhoto.getBoundingClientRect().height)
+          : 0;
 
         if (isExpanded) {
           target.classList.add('is-collapsed');
           button.setAttribute('aria-expanded', 'false');
           button.textContent = '続きを読む';
-          if (card) {
-            card.style.height = `${photoHeight}px`;
-            card.style.overflow = 'hidden';
+          if (currentCard) {
+            currentCard.style.height = `${currentPhotoHeight}px`;
+            currentCard.style.overflow = 'hidden';
           }
         } else {
           target.classList.remove('is-collapsed');
           button.setAttribute('aria-expanded', 'true');
           button.textContent = '閉じる';
-          if (card) {
-            card.style.height = 'auto';
-            card.style.overflow = 'visible';
+          if (currentCard) {
+            currentCard.style.height = 'auto';
+            currentCard.style.overflow = 'visible';
           }
         }
       });
     });
   };
 
-  updateExpandableContent();
+  const scheduleExpandableUpdate = () => {
+    window.requestAnimationFrame(() => {
+      updateExpandableContent();
+      window.requestAnimationFrame(updateExpandableContent);
+    });
+  };
+
+  scheduleExpandableUpdate();
   desktopLayout.addEventListener('change', updateExpandableContent);
+  window.addEventListener('load', scheduleExpandableUpdate);
+  window.addEventListener('pageshow', scheduleExpandableUpdate);
+
+  document.querySelectorAll('.record-main-image img').forEach((image) => {
+    if (image.complete) {
+      scheduleExpandableUpdate();
+    } else {
+      image.addEventListener('load', scheduleExpandableUpdate, { once: true });
+    }
+  });
+
+  document.querySelectorAll('.record-navigation a').forEach((link) => {
+    link.addEventListener('click', () => {
+      window.scrollTo(0, 0);
+    });
+  });
 
   const returnButton = document.getElementById('recordsReturnButton');
   if (returnButton) {
