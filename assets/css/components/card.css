@@ -236,4 +236,9 @@
   .record-card-content {
     padding: 0.9rem 1rem 1rem;
   }
+
+  .record-card-summary {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
 }

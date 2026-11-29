@@ -140,17 +140,17 @@ document.addEventListener('DOMContentLoaded', () => {
       popup.document.open();
       const mobilePopupStyles = isMobile
         ? 'html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f3f4f6}' +
-          'body{box-sizing:border-box;padding:12px}' +
-          '.map-shell{box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;padding:10px;border:1px solid #8a9199;border-radius:8px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.16)}' +
-          '.map-close{align-self:flex-end;min-width:44px;height:44px;margin:0 0 8px;padding:0;border:1px solid #b5bac1;border-radius:6px;background:#fff;color:#333;font-size:1.1rem;font-weight:700;cursor:pointer}' +
-          `.map-frame{flex:1;min-height:0;border:1px solid #d0d4d8;border-radius:4px;overflow:hidden}` +
+          'body{box-sizing:border-box;padding:4px}' +
+          '.map-shell{box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;padding:4px;border:0;border-radius:4px;background:#fff}' +
+          '.map-close{align-self:flex-end;min-width:44px;height:44px;margin:0 0 4px;padding:0;border:1px solid #b5bac1;border-radius:6px;background:#fff;color:#333;font-size:1.1rem;font-weight:700;cursor:pointer}' +
+          `.map-frame{flex:1;min-height:0;border:0;overflow:hidden}` +
           `iframe{display:block;width:100%;height:100%;border:0}`
         : 'html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f3f4f6}' +
-          'body{box-sizing:border-box;padding:16px}' +
-          '.map-shell{box-sizing:border-box;width:fit-content;height:100%;margin:0 auto;display:flex;flex-direction:column;padding:10px;border:1px solid #8a9199;border-radius:8px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.16)}' +
+          'body{box-sizing:border-box;padding:0}' +
+          '.map-shell{box-sizing:border-box;width:100%;height:100%;margin:0 auto;display:flex;flex-direction:column;padding:0;border:0;border-radius:0;background:#fff}' +
           '.map-close{display:none}' +
-          `.map-frame{flex:1;border:1px solid #d0d4d8;border-radius:4px;overflow:hidden}` +
-          `iframe{display:block;width:${popupWidth}px;height:100%;border:0}`;
+          `.map-frame{flex:1;width:100%;height:100%;border:0;overflow:hidden}` +
+          `iframe{display:block;width:100%;height:100%;border:0}`;
       popup.document.write(
         '<!doctype html>' +
         '<html lang="ja"><head><meta charset="utf-8">' +
