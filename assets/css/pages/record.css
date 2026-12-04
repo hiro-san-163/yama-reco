@@ -686,11 +686,12 @@
 
 @media (max-width: 768px) {
 
- 
+  .record-page h1,
+  .record-page h2 {
+    font-size: 1rem;
+  }
 
   .record-page {
-
- 
 
     padding-top: 1.5rem;
 

@@ -300,6 +300,11 @@
     color: var(--color-text-light);
   }
 
+  .record-card-title,
+  .record-card-summary {
+    font-size: 1rem;
+  }
+
   .records-page.is-search-active .records-filter {
 
     display: none;

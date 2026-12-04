@@ -87,6 +87,11 @@
 
 @media (max-width: 768px) {
 
+  .home-record-title,
+  .home-record-summary {
+    font-size: 1rem;
+  }
+
   .home-record-card > a {
     flex-direction: column;
   }
