@@ -53,6 +53,11 @@ SOURCE_COLUMNS = {
     "記録ページのURL": "yamareco_url",
 }
 
+SOURCE_HEADER_ALIASES = {
+    "コース状況およびその他の情報": "course_note",
+    "URL": "yamareco_url",
+}
+
 RECORD_ID_RE = re.compile(r"detail-([0-9]{5,10})\.html", re.IGNORECASE)
 DATE_PART_RE = re.compile(
     r"^(?:(?P<year>[0-9]{4})\s*(?:年|[./-])\s*)?"
@@ -128,6 +133,7 @@ def parse_schedule(value: Any, workbook_epoch: Any) -> tuple[date, date | None]:
         raise WorkflowError(f"Excel serial did not resolve to a date: {value!r}.")
 
     schedule = str(value).strip()
+    schedule = re.sub(r"\s*[（(]日帰り[）)]$", "", schedule)
     parts = DATE_RANGE_RE.split(schedule, maxsplit=1)
     start = _parse_date_part(parts[0])
     if len(parts) == 1:
@@ -236,7 +242,9 @@ def _open_workbook(path: Path):
 def _header_columns(header_cells: tuple[Any, ...], source: bool) -> dict[str, int]:
     columns: dict[str, int] = {}
     seen: set[str] = set()
-    source_to_field = SOURCE_COLUMNS if source else None
+    source_to_field = (
+        {**SOURCE_COLUMNS, **SOURCE_HEADER_ALIASES} if source else None
+    )
     for index, cell in enumerate(header_cells):
         value = cell.value
         if is_blank(value):

@@ -48,6 +48,8 @@ class DateAndPreparationTests(unittest.TestCase):
     def test_schedule_accepts_japanese_range_and_slash_date(self) -> None:
         start, end = parse_schedule("2026年5月1日～5月3日", CALENDAR_WINDOWS_1900)
         self.assertEqual((start.isoformat(), end.isoformat()), ("2026-05-01", "2026-05-03"))
+        start, end = parse_schedule("2026年10月12日（日帰り）", CALENDAR_WINDOWS_1900)
+        self.assertEqual((start.isoformat(), end), ("2026-10-12", None))
         start, end = parse_schedule("2026/5/1", CALENDAR_WINDOWS_1900)
         self.assertEqual((start.isoformat(), end), ("2026-05-01", None))
 
@@ -87,6 +89,46 @@ class DateAndPreparationTests(unittest.TestCase):
         self.assertEqual(records[0]["course_note"], "注意事項\n二行目")
         self.assertEqual(records[0]["summary"], "本文\n\n続き")
         self.assertEqual(records[0]["sm2"], "")
+
+    def test_prepare_accepts_export_header_variants(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            source_path = Path(temporary_directory) / "source.xlsx"
+            headers = [
+                "日程",
+                "場所",
+                "エリア",
+                "ジャンル",
+                "メンバー",
+                "天気",
+                "コースタイム",
+                "コース状況およびその他の情報",
+                "感想",
+                "URL",
+            ]
+            workbook = Workbook()
+            worksheet = workbook.active
+            worksheet.append(headers)
+            worksheet.append(
+                [
+                    "2026年5月1日",
+                    "山名",
+                    "山域",
+                    "ハイキング",
+                    "hiro-san",
+                    None,
+                    None,
+                    None,
+                    "本文",
+                    "https://www.yamareco.com/modules/yamareco/detail-1234567.html",
+                ]
+            )
+            workbook.save(source_path)
+
+            records = prepare_records(source_path)
+
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["course_note"], "")
+        self.assertEqual(records[0]["record_id"], "1234567")
 
 
 class SummaryTests(unittest.TestCase):
