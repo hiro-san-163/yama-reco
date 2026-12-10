@@ -1,0 +1,509 @@
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import shutil
+import sys
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
+
+MEMBERS_CONFIG = {
+    "sb": {
+        "display_name": "silverboy",
+        "master": DATA_DIR / "SB_records.xlsx",
+        "json": DATA_DIR / "SBrecords.json",
+    },
+    "st": {
+        "display_name": "ショウタン",
+        "master": DATA_DIR / "ST_records.xlsx",
+        "json": DATA_DIR / "STrecords.json",
+    },
+}
+
+JSON_FIELDS = (
+    "date_s",
+    "date_e",
+    "duration",
+    "record_id",
+    "title",
+    "area",
+    "genre",
+    "members",
+    "summary",
+    "sm2",
+    "yamareco_url",
+)
+
+SOURCE_ALIASES = {
+    "日程": "date_s_source",
+    "場所": "title",
+    "エリア": "area",
+    "ジャンル": "genre",
+    "メンバー": "members",
+    "感想": "summary",
+    "記録ページのURL": "yamareco_url",
+    "URL": "yamareco_url",
+}
+
+RECORD_ID_RE = re.compile(r"detail-(\d+)\.html", re.IGNORECASE)
+DATE_RANGE_RE = re.compile(r"\s*(?:～|〜|~|から)\s*", re.IGNORECASE)
+JAPANESE_DATE_RE = re.compile(
+    r"^(?:(?P<year>\d{4})\s*年\s*)?"
+    r"(?:(?P<month>\d{1,2})\s*月\s*)?"
+    r"(?P<day>\d{1,2})\s*日?$"
+)
+
+
+class ProcessError(ValueError):
+    pass
+
+
+def is_nan(value: Any) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return value.strip() == "" or value.strip().lower() == "nan"
+    if isinstance(value, float):
+        return math.isnan(value)
+    return False
+
+
+def clean_text(value: Any) -> str:
+    if is_nan(value):
+        return ""
+    if isinstance(value, (datetime, date)):
+        return value.date().isoformat() if isinstance(value, datetime) else value.isoformat()
+    return str(value)
+
+
+def clean_trimmed(value: Any) -> str:
+    return clean_text(value).strip()
+
+
+def parse_date_part(value: Any, default_year: int | None = None, default_month: int | None = None) -> date:
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        epoch = datetime(1899, 12, 30)
+        try:
+            return (epoch + __import__("datetime").timedelta(days=float(value))).date()
+        except (OverflowError, ValueError) as error:
+            raise ProcessError(f"Invalid Excel date serial: {value!r}") from error
+
+    text = clean_trimmed(value)
+    text = re.sub(r"[（(]日帰り[）)]$", "", text).strip()
+    text = text.replace("/", "-").replace(".", "-")
+    iso_match = re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", text)
+    if iso_match:
+        try:
+            return date(*(int(part) for part in iso_match.groups()))
+        except ValueError as error:
+            raise ProcessError(f"Invalid date: {text!r}") from error
+
+    match = JAPANESE_DATE_RE.fullmatch(text)
+    if match is None:
+        raise ProcessError(f"Unrecognized date value: {value!r}")
+    year = int(match.group("year")) if match.group("year") else default_year
+    month = int(match.group("month")) if match.group("month") else default_month
+    day = int(match.group("day"))
+    if year is None or month is None:
+        raise ProcessError(f"Date is missing a year or month: {value!r}")
+    try:
+        return date(year, month, day)
+    except ValueError as error:
+        raise ProcessError(f"Invalid date {value!r}: {error}") from error
+
+
+def parse_schedule(value: Any) -> tuple[str, str]:
+    if is_nan(value):
+        raise ProcessError("The schedule/date cell is empty.")
+    schedule = clean_trimmed(value)
+    parts = DATE_RANGE_RE.split(schedule, maxsplit=1)
+    start = parse_date_part(parts[0])
+    if len(parts) == 1:
+        return start.isoformat(), start.isoformat()
+
+    end = parse_date_part(parts[1], default_year=start.year, default_month=start.month)
+    if end < start:
+        raise ProcessError(
+            f"End date {end.isoformat()} is before start date {start.isoformat()}."
+        )
+    return start.isoformat(), end.isoformat()
+
+
+def calculate_duration(date_s: str, date_e: str) -> str:
+    start = date.fromisoformat(date_s)
+    end = date.fromisoformat(date_e or date_s)
+    if end < start:
+        raise ProcessError(
+            f"End date {end.isoformat()} is before start date {start.isoformat()}."
+        )
+    return str((end - start).days + 1)
+
+
+def normalize_dates(record: dict[str, Any]) -> dict[str, str]:
+    date_s = clean_trimmed(record.get("date_s"))
+    date_e = clean_trimmed(record.get("date_e"))
+    if not date_s:
+        raise ProcessError("record_id has no date_s.")
+    try:
+        date.fromisoformat(date_s)
+    except ValueError as error:
+        raise ProcessError(f"Invalid date_s: {date_s!r}") from error
+    if date_e:
+        try:
+            date.fromisoformat(date_e)
+        except ValueError as error:
+            raise ProcessError(f"Invalid date_e: {date_e!r}") from error
+    else:
+        date_e = date_s
+
+    url = clean_trimmed(record.get("yamareco_url"))
+    record_id = clean_trimmed(record.get("record_id"))
+    if not record_id:
+        match = RECORD_ID_RE.search(url)
+        record_id = match.group(1) if match else ""
+
+    summary = clean_text(record.get("summary"))
+    normalized = {
+        "date_s": date_s,
+        "date_e": date_e,
+        "duration": calculate_duration(date_s, date_e),
+        "record_id": record_id,
+        "title": clean_trimmed(record.get("title")),
+        "area": clean_trimmed(record.get("area")),
+        "genre": clean_trimmed(record.get("genre")),
+        "members": clean_trimmed(record.get("members")),
+        "summary": summary,
+        "sm2": summary,
+        "yamareco_url": url,
+    }
+    return normalized
+
+
+def record_key(record: dict[str, str]) -> str:
+    record_id = clean_trimmed(record.get("record_id"))
+    if record_id:
+        return record_id
+    return clean_trimmed(record.get("yamareco_url"))
+
+
+def read_source_workbook(path: Path) -> list[dict[str, str]]:
+    path = path.resolve()
+    if not path.is_file():
+        raise ProcessError(f"Input workbook does not exist: {path}")
+    try:
+        workbook = load_workbook(path, read_only=True, data_only=True)
+    except (OSError, ValueError) as error:
+        raise ProcessError(f"Could not open workbook {path}: {error}") from error
+    if len(workbook.worksheets) != 1:
+        workbook.close()
+        raise ProcessError(
+            f"Expected exactly one worksheet in {path}, found {len(workbook.worksheets)}."
+        )
+
+    worksheet = workbook.worksheets[0]
+    rows = worksheet.iter_rows(values_only=False)
+    header_cells = next(rows, None)
+    if header_cells is None:
+        workbook.close()
+        raise ProcessError(f"The workbook is empty: {path}")
+
+    columns: dict[str, int] = {}
+    for index, cell in enumerate(header_cells):
+        if is_nan(cell.value):
+            continue
+        header = str(cell.value).strip()
+        if header in SOURCE_ALIASES:
+            field = SOURCE_ALIASES[header]
+            if field in columns:
+                workbook.close()
+                raise ProcessError(f"Duplicate header: {header!r}")
+            columns[field] = index
+        elif header in JSON_FIELDS:
+            if header in columns:
+                workbook.close()
+                raise ProcessError(f"Duplicate header: {header!r}")
+            columns[header] = index
+
+    required = {"title", "yamareco_url"}
+    if "date_s_source" not in columns and "date_s" not in columns:
+        required.add("date_s")
+    missing = required - set(columns)
+    if missing:
+        workbook.close()
+        raise ProcessError("Missing required columns: " + ", ".join(sorted(missing)))
+
+    records: list[dict[str, str]] = []
+    try:
+        epoch = workbook.epoch
+        for row_number, cells in enumerate(rows, start=2):
+            values = {
+                field: (cells[index].value if index < len(cells) else None)
+                for field, index in columns.items()
+            }
+            if all(is_nan(value) for value in values.values()):
+                continue
+            for field, index in columns.items():
+                cell = cells[index] if index < len(cells) else None
+                if cell is not None and cell.data_type == "f":
+                    raise ProcessError(
+                        f"Formula cells are not supported ({cell.coordinate})."
+                    )
+
+            date_value = values.get("date_s_source", values.get("date_s"))
+            if epoch is not None:
+                if isinstance(date_value, (int, float)) and not isinstance(date_value, bool):
+                    date_value = parse_date_part(date_value)
+            date_s, date_e = parse_schedule(date_value)
+            url = clean_trimmed(values.get("yamareco_url"))
+            match = RECORD_ID_RE.search(url)
+            record = {
+                "date_s": date_s,
+                "date_e": date_e,
+                "duration": calculate_duration(date_s, date_e),
+                "record_id": match.group(1) if match else "",
+                "title": clean_trimmed(values.get("title")),
+                "area": clean_trimmed(values.get("area")),
+                "genre": clean_trimmed(values.get("genre")),
+                "members": clean_trimmed(values.get("members")),
+                "summary": clean_text(values.get("summary")),
+                "sm2": "",
+                "yamareco_url": url,
+            }
+            record["sm2"] = record["summary"]
+            records.append(normalize_dates(record))
+    finally:
+        workbook.close()
+    if not records:
+        raise ProcessError(f"The workbook contains no records: {path}")
+    return records
+
+
+def read_master_workbook(path: Path) -> list[dict[str, str]]:
+    path = path.resolve()
+    if not path.is_file():
+        raise ProcessError(f"Master workbook does not exist: {path}")
+    try:
+        workbook = load_workbook(path, read_only=True, data_only=True)
+    except (OSError, ValueError) as error:
+        raise ProcessError(f"Could not open master workbook {path}: {error}") from error
+    if len(workbook.worksheets) != 1:
+        workbook.close()
+        raise ProcessError(
+            f"Expected exactly one worksheet in {path}, found {len(workbook.worksheets)}."
+        )
+    worksheet = workbook.worksheets[0]
+    rows = worksheet.iter_rows(values_only=False)
+    header_cells = next(rows, None)
+    if header_cells is None:
+        workbook.close()
+        raise ProcessError(f"The master workbook is empty: {path}")
+
+    normalized_headers = [str(cell.value).strip() if not is_nan(cell.value) else "" for cell in header_cells]
+    if all(field in normalized_headers for field in JSON_FIELDS):
+        columns = {field: normalized_headers.index(field) for field in JSON_FIELDS}
+        records: list[dict[str, str]] = []
+        try:
+            for row_number, cells in enumerate(rows, start=2):
+                raw = {
+                    field: (cells[index].value if index < len(cells) else None)
+                    for field, index in columns.items()
+                }
+                if all(is_nan(value) for value in raw.values()):
+                    continue
+                records.append(normalize_dates(raw))
+        finally:
+            workbook.close()
+        if not records:
+            raise ProcessError(f"The master workbook contains no records: {path}")
+        return records
+
+    workbook.close()
+    return read_source_workbook(path)
+
+
+def read_json_records(path: Path) -> list[dict[str, str]]:
+    path = path.resolve()
+    if not path.is_file():
+        raise ProcessError(f"JSON file does not exist: {path}")
+    try:
+        with path.open("r", encoding="utf-8") as input_file:
+            value = json.load(input_file)
+    except (OSError, json.JSONDecodeError) as error:
+        raise ProcessError(f"Could not read JSON {path}: {error}") from error
+    if not isinstance(value, list):
+        raise ProcessError(f"JSON must contain an array: {path}")
+
+    records: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for index, raw in enumerate(value, start=1):
+        if not isinstance(raw, dict):
+            raise ProcessError(f"JSON record {index} must be an object.")
+        record = normalize_dates(raw)
+        key = record_key(record)
+        if not key:
+            raise ProcessError(f"JSON record {index} has no record_id or yamareco_url.")
+        if key in seen:
+            raise ProcessError(f"Duplicate record key in JSON: {key}")
+        seen.add(key)
+        records.append(record)
+    return records
+
+
+def write_master_workbook(path: Path, records: list[dict[str, str]]) -> None:
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "records"
+    worksheet.append(JSON_FIELDS)
+
+    header_fill = PatternFill("solid", fgColor="375A7F")
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = header_fill
+        cell.alignment = Alignment(vertical="top", wrap_text=True)
+
+    for record in records:
+        worksheet.append([record[field] for field in JSON_FIELDS])
+        for cell in worksheet[worksheet.max_row]:
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+
+    worksheet.freeze_panes = "A2"
+    worksheet.auto_filter.ref = worksheet.dimensions
+    for column_cells in worksheet.columns:
+        letter = column_cells[0].column_letter
+        width = min(max(len(str(cell.value or "")) for cell in column_cells) + 2, 60)
+        worksheet.column_dimensions[letter].width = max(width, 12)
+    workbook.save(path)
+    workbook.close()
+
+
+def write_json(path: Path, records: list[dict[str, str]]) -> None:
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    try:
+        with temporary.open("w", encoding="utf-8", newline="\n") as output_file:
+            json.dump(records, output_file, ensure_ascii=False, indent=2)
+            output_file.write("\n")
+        temporary.replace(path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+
+def create_backup(master_path: Path) -> Path:
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup_path = master_path.with_name(
+        f"{master_path.stem}.backup_{timestamp}{master_path.suffix}"
+    )
+    counter = 1
+    while backup_path.exists():
+        backup_path = master_path.with_name(
+            f"{master_path.stem}.backup_{timestamp}_{counter}{master_path.suffix}"
+        )
+        counter += 1
+    shutil.copy2(master_path, backup_path)
+    return backup_path
+
+
+def sort_records(records: list[dict[str, str]]) -> list[dict[str, str]]:
+    def sort_key(record: dict[str, str]) -> tuple[str, str]:
+        return (record["date_s"], record_key(record))
+
+    return sorted(records, key=sort_key, reverse=True)
+
+
+def process_member(member: str, input_path: Path) -> tuple[int, int, int, Path, Path]:
+    if member not in MEMBERS_CONFIG:
+        raise ProcessError(
+            f"Unknown member: {member}. Configured: {', '.join(MEMBERS_CONFIG)}"
+        )
+    config = MEMBERS_CONFIG[member]
+    master_path = Path(config["master"]).resolve()
+    json_path = Path(config["json"]).resolve()
+    input_path = input_path.resolve()
+
+    if master_path.is_file():
+        master_records = read_master_workbook(master_path)
+    elif json_path.is_file():
+        master_records = read_json_records(json_path)
+    else:
+        raise ProcessError(
+            f"Neither master workbook {master_path} nor fallback JSON {json_path} exists."
+        )
+
+    seen = {record_key(record) for record in master_records if record_key(record)}
+    new_records: list[dict[str, str]] = []
+    duplicate_count = 0
+    for record in read_source_workbook(input_path):
+        key = record_key(record)
+        if not key:
+            raise ProcessError("Input record has neither record_id nor yamareco_url.")
+        if key in seen:
+            duplicate_count += 1
+            continue
+        seen.add(key)
+        new_records.append(record)
+
+    merged_records = sort_records(new_records + master_records)
+    if master_path.is_file():
+        create_backup(master_path)
+    write_master_workbook(master_path, merged_records)
+    write_json(json_path, merged_records)
+    return len(new_records), duplicate_count, len(merged_records), master_path, json_path
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Merge external Yamareco Excel records into the master workbook and JSON."
+    )
+    parser.add_argument(
+        "--member",
+        required=True,
+        choices=tuple(MEMBERS_CONFIG),
+        help="External member identifier.",
+    )
+    parser.add_argument(
+        "--input",
+        required=True,
+        type=Path,
+        help="Source working Excel file.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        added, duplicates, total, master_path, json_path = process_member(
+            args.member.lower(), args.input
+        )
+    except (OSError, ProcessError) as error:
+        parser.error(str(error))
+
+    print(f"新規追加件数: {added}")
+    print(f"重複スキップ件数: {duplicates}")
+    print(f"更新後総件数: {total}")
+    print(f"正本Excel: {master_path}")
+    print(f"本番JSON: {json_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
