@@ -1,3 +1,11 @@
+"""
+■ ファイルの概要
+このスクリプトは、記録JSONからまだ公開記事がない山行記録を探し、
+確認用のMarkdown記事を作成します。
+入力は--recordsで指定する記録JSONと--posts-dirの既存記事、出力は
+--output-dirの確認用フォルダー（初期設定はwork/generated_posts）です。
+既存の公開記事は変更しません。
+"""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +28,7 @@ POST_NAME_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}-([0-9]{5,10})\.md$")
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 
 
+# ▼ 記事フォルダーから使用済みの記録IDを集める
 def collect_post_ids(posts_dir: Path) -> dict[str, Path]:
     if not posts_dir.is_dir():
         raise WorkflowError(f"Posts directory does not exist: {posts_dir}")
@@ -37,6 +46,7 @@ def collect_post_ids(posts_dir: Path) -> dict[str, Path]:
     return found
 
 
+# ▼ 1件分の記録を記事形式の文章に変換
 def render_post(record: dict[str, Any]) -> str:
     validate_record(record)
     lines = [
@@ -51,6 +61,7 @@ def render_post(record: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# ▼ まだ記事のない記録を確認用ファイルとして作成
 def generate_posts(
     records: list[dict[str, Any]], posts_dir: Path, output_dir: Path
 ) -> list[Path]:
@@ -88,6 +99,7 @@ def generate_posts(
     return generated
 
 
+# ▼ コマンドライン引数の受付と記事作成の実行
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Generate review-only Markdown posts for record IDs not already in _posts."

@@ -1,8 +1,10 @@
+/* ■ ファイルの概要（ホームの新着山行・コンセプトと画面幅ごとの表示を調整） */
 /* ======================================
    PAGES LAYER: HOME
    Home page styles
 ====================================== */
 
+/* ▼ ホームページ全体の余白 */
 .home-page {
   padding-top: 2rem;
   padding-bottom: 2rem;
@@ -52,6 +54,7 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
+/* ▼ PC表示の新着一覧とコンセプト */
 @media (min-width: 769px) {
 
   .home-page {
@@ -85,6 +88,7 @@
 
 }
 
+/* ▼ スマートフォン表示の新着カード */
 @media (max-width: 768px) {
 
   .home-record-title,

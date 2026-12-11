@@ -2,13 +2,16 @@
 layout: default
 title: HOME
 ---
+{% comment %} ■ ファイルの概要（サイトのトップページ。サイト紹介と新着山行を表示） {% endcomment %}
 
+<!-- ▼ トップページ全体のエリア -->
 <section class="home-page container">
 
   <!-- ======================================
        SITE CONCEPT
   ======================================= -->
 
+  <!-- ▼ サイトの紹介エリア -->
   <section class="home-concept">
 
     <div class="concept-card">
@@ -29,6 +32,7 @@ title: HOME
        RECENT RECORDS
   ======================================= -->
 
+  <!-- ▼ 新着山行一覧のエリア -->
   <section class="home-recent">
 
     <div class="section-header">
@@ -47,14 +51,17 @@ title: HOME
 
     <div class="home-records-list">
 
+      {% comment %} ▼ 山行記録タグが付いた記事だけを一覧対象にする処理 {% endcomment %}
       {% assign records = site.posts | where_exp: "post", "post.tags contains '山行記録'" %}
 
+      {% comment %} ▼ 対象記事のうち新しいものから6件を表示する処理 {% endcomment %}
       {% for post in records limit:6 %}
 
       <article class="home-record-card">
 
         <a href="{{ post.url | relative_url }}">
 
+          {% comment %} ▼ サムネイル画像がある記事だけ画像を表示する処理 {% endcomment %}
           {% if post.tm %}
 
           <div class="home-record-image">
@@ -75,12 +82,14 @@ title: HOME
 
             <div class="home-record-meta">
 
+              {% comment %} ▼ 記事に登録された日付や山行情報を表示する処理 {% endcomment %}
               {% if post.date_s %}
                 <span>{{ post.date_s }}</span>
               {% endif %}
 
               {% if post.duration %}
                 <span>｜
+                  {% comment %} ▼ 泊数の数値を読みやすい日程表示に置き換える処理 {% endcomment %}
                   {% case post.duration %}
                     {% when "1" %}日帰り
                     {% when "2" %}1泊2日
@@ -103,6 +112,7 @@ title: HOME
 
             </div>
 
+            {% comment %} ▼ 概要文がある記事だけ説明を表示する処理 {% endcomment %}
             {% if post.sm2 %}
 
             <p class="home-record-summary">

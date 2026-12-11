@@ -1,3 +1,10 @@
+"""
+■ ファイルの概要
+このスクリプトは、正本Excelの山行記録を読み込み、所定の項目構成を確認して
+JSONファイルに変換します。
+入力は--inputで指定するExcelファイル（初期設定はdata/records_master.xlsx）、
+出力は--outputで指定するJSONファイル（初期設定はdata/records_master.generated.json）です。
+"""
 import argparse
 import json
 import os
@@ -36,6 +43,7 @@ DEFAULT_INPUT = Path(__file__).resolve().parent / "data" / "records_master.xlsx"
 DEFAULT_OUTPUT = Path(__file__).resolve().parent / "data" / "records_master.generated.json"
 
 
+# ▼ Excelを読み込み、項目と各行の内容を検証
 def load_records(workbook_path: Path) -> list[dict[str, str | int]]:
     workbook = load_workbook(workbook_path, read_only=True, data_only=False)
     try:
@@ -129,6 +137,7 @@ def load_records(workbook_path: Path) -> list[dict[str, str | int]]:
         workbook.close()
 
 
+# ▼ 記録一覧をJSONファイルとして安全に保存
 def write_json(records: list[dict[str, str | int]], output_path: Path) -> None:
     output_path = output_path.resolve()
     if output_path.exists() and not output_path.is_file():
@@ -156,6 +165,7 @@ def write_json(records: list[dict[str, str | int]], output_path: Path) -> None:
             os.unlink(temporary_path)
 
 
+# ▼ コマンドライン引数の受付とExcelからJSONへの変換
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Convert the records_master.xlsx workbook to JSON."

@@ -1,3 +1,10 @@
+"""
+■ ファイルの概要
+このスクリプトは、記録JSONのIDと日付が公開記事および作成途中の記事と
+一致しているかを確認します。
+入力は--recordsの記録JSON、--posts-dirの公開記事フォルダー、
+--candidate-dirの確認用記事フォルダーです。ファイルは変更せず、確認結果を表示します。
+"""
 from __future__ import annotations
 
 import argparse
@@ -8,6 +15,7 @@ from scripts.record_workflow.generate_posts import POST_NAME_RE, collect_post_id
 from scripts.record_workflow.publish_json import validate_json_records
 
 
+# ▼ JSONの全記録が記事としてそろっているか確認
 def validate_post_coverage(
     records_path: Path, posts_dir: Path, candidate_dir: Path
 ) -> tuple[int, int]:
@@ -46,6 +54,7 @@ def validate_post_coverage(
     return len(records), len(candidates)
 
 
+# ▼ コマンドライン引数の受付と記事の照合
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify JSON-to-post ID coverage and filename dates."

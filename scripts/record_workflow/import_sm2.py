@@ -1,3 +1,10 @@
+"""
+■ ファイルの概要
+このスクリプトは、要約文のJSONを読み込み、記録IDと文字数を確認してから
+整形済みExcelのsm2欄へ反映します。
+入力は--inputの準備済みExcelと--summariesの要約JSON、出力は--outputで
+指定する別のExcelファイルです。
+"""
 from __future__ import annotations
 
 import argparse
@@ -13,6 +20,7 @@ from scripts.record_workflow.common import (
 )
 
 
+# ▼ 要約JSONを読み込み、記録IDごとの文章に整理
 def read_summaries(path: Path) -> dict[str, str]:
     payload: Any = load_json(path)
     if isinstance(payload, dict) and "summaries" in payload:
@@ -45,6 +53,7 @@ def read_summaries(path: Path) -> dict[str, str]:
     return normalized
 
 
+# ▼ 要約のIDを照合し、各記録へ反映して検証
 def apply_summaries(
     records: list[dict[str, Any]], summaries: dict[str, str]
 ) -> list[dict[str, Any]]:
@@ -67,6 +76,7 @@ def apply_summaries(
     return records
 
 
+# ▼ コマンドライン引数の受付と要約取り込みの実行
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Import Copilot summaries and validate their length and IDs."

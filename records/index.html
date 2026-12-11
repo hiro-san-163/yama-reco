@@ -2,9 +2,12 @@
 layout: default
 title: 山行記録
 ---
+{% comment %} ■ ファイルの概要（山行記録の記事一覧を表示し、条件で絞り込むページ） {% endcomment %}
 
+<!-- ▼ 山行記録一覧ページ全体のエリア -->
 <section class="records-page container">
 
+  <!-- ▼ ページタイトルと検索案内 -->
   <header class="page-header">
 
     <h1>山行記録</h1>
@@ -15,6 +18,7 @@ title: 山行記録
 
   </header>
 
+  <!-- ▼ エリア、ジャンル、年、表示件数を選ぶ絞り込みフォーム -->
   <section
     id="recordsFilterPanel"
     class="records-filter">
@@ -80,6 +84,7 @@ title: 山行記録
 
   </section>
 
+  <!-- ▼ 適用中の条件とリセット操作のエリア -->
   <div
     id="recordsConditionBar"
     class="records-condition-bar"
@@ -99,6 +104,7 @@ title: 山行記録
 
   </div>
 
+  <!-- ▼ 検索結果の件数と該当記事がない場合の案内 -->
   <div class="records-count">
 
     <span id="recordsCount">
@@ -114,10 +120,13 @@ title: 山行記録
     条件に一致する山行記録はありません。
   </p>
 
+  <!-- ▼ 山行記録カードの一覧 -->
   <div id="recordsList" class="records-list">
 
+    {% comment %} ▼ 山行記録タグの付いた投稿だけを一覧対象にする処理 {% endcomment %}
     {% assign records = site.posts | where_exp: "post", "post.tags contains '山行記録'" %}
 
+    {% comment %} ▼ 対象の投稿を順番に山行カードとして表示する処理 {% endcomment %}
     {% for post in records %}
 
     <a
@@ -131,6 +140,7 @@ title: 山行記録
   <article
     class="record-card{% if post.tm and post.tm != '' %} has-thumb{% endif %}">
 
+    {% comment %} ▼ サムネイル写真がある場合だけカードに画像を表示する処理 {% endcomment %}
     {% if post.tm and post.tm != '' %}
     <div class="record-card-image">
       <img
@@ -146,8 +156,10 @@ title: 山行記録
 
       <div class="record-card-meta">
         <span>{{ post.date_s }}</span>
+        {% comment %} ▼ 日付や山行日数、エリア、ジャンルなどの記事情報を表示する処理 {% endcomment %}
         {% if post.duration %}
         <span>｜
+          {% comment %} ▼ 日数の数値を泊数と日数の表示に置き換える処理 {% endcomment %}
           {% case post.duration %}
             {% when "1" %}日帰り
             {% when "2" %}1泊2日
@@ -184,5 +196,6 @@ title: 山行記録
 
 </section>
 
+<!-- ▼ 一覧のページ送りと絞り込みを動かすJavaScript -->
 <script src="{{ '/assets/js/pagination.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/records.js' | relative_url }}"></script>

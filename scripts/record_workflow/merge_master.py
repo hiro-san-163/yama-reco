@@ -1,3 +1,10 @@
+"""
+■ ファイルの概要
+このスクリプトは、新しい山行記録を既存の正本Excelに追加した候補ファイルを作り、
+内容と記録IDを検証します。
+入力は--inputの追加記録Excelと--masterの正本Excel、出力は--outputで指定する
+新しい候補Excelです。正本そのものは変更しません。
+"""
 from __future__ import annotations
 
 import argparse
@@ -17,6 +24,7 @@ from scripts.record_workflow.common import (
 )
 
 
+# ▼ 新規記録と正本の記録を照合して並べる
 def merge_records(
     new_records: list[dict[str, Any]], master_records: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
@@ -38,6 +46,7 @@ def merge_records(
     ) + master_records
 
 
+# ▼ Excel同士をまとめて候補ファイルを作成・検証
 def merge_workbooks(input_path: Path, master_path: Path, output_path: Path) -> int:
     input_path = input_path.resolve()
     master_path = master_path.resolve()
@@ -102,6 +111,7 @@ def merge_workbooks(input_path: Path, master_path: Path, output_path: Path) -> i
     return len(new_records)
 
 
+# ▼ コマンドライン引数の受付と候補作成の実行
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Create a sorted master workbook candidate without overwriting the master."

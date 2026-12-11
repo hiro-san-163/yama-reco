@@ -1,8 +1,11 @@
+/* ■ ファイルの概要（このCSSの役割・適用される画面やパーツ） */
+/* 山行一覧や検索結果で使うページ移動ボタンとページ番号表示の見た目を設定します。 */
 /* ======================================
    COMPONENTS LAYER: PAGINATION
    Pagination and page navigation controls
 ====================================== */
 
+/* ▼ ページ移動ボタンを中央に並べる領域のスタイル */
 .pagination {
 
   display: flex;
@@ -17,6 +20,7 @@
 
 }
 
+/* ▼ ページ番号ボタンの基本形と文字のスタイル */
 .pagination-btn {
 
   display: inline-flex;
@@ -44,6 +48,7 @@
 
 }
 
+/* ▼ 選択中ではないボタンにマウスを重ねたときのスタイル */
 .pagination-btn:hover:not(.active):not(:disabled) {
 
   background: var(--color-primary-light);
@@ -54,6 +59,7 @@
 
 }
 
+/* ▼ 現在のページ番号を目立たせるスタイル */
 .pagination-btn.active {
 
   background: var(--color-primary);
@@ -66,6 +72,7 @@
 
 }
 
+/* ▼ 使用できないページ移動ボタンを示すスタイル */
 .pagination-btn:disabled,
 .pagination-btn.disabled {
 
@@ -77,6 +84,7 @@
 
 }
 
+/* ▼ キーボード操作中のボタンにフォーカスを示すスタイル */
 .pagination-btn:focus-visible {
 
   outline: 2px solid var(--color-primary);
@@ -85,6 +93,7 @@
 
 }
 
+/* ▼ 省略記号の位置や文字を整えるスタイル */
 .pagination-dots {
 
   display: inline-flex;
@@ -103,6 +112,7 @@
 
 }
 
+/* ▼ スマートフォンでページ送りの間隔やボタンを小さくするスタイル */
 @media (max-width: 768px) {
 
   .pagination {

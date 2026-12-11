@@ -1,3 +1,10 @@
+"""
+■ ファイルの概要
+このスクリプトは、確認済み候補Excelが現在の入力と正本から作られたものか照合し、
+指定された場合だけバックアップを作成して正本を更新します。
+入力は--inputの追加記録Excel、--masterの現在の正本、--candidateの候補Excelです。
+出力は--apply指定時の正本Excel更新とバックアップで、指定がなければ検証結果のみです。
+"""
 from __future__ import annotations
 
 import argparse
@@ -15,6 +22,7 @@ from scripts.record_workflow.common import (
 from scripts.record_workflow.merge_master import merge_records
 
 
+# ▼ 候補Excelが現在の入力と正本に一致するか確認
 def validate_candidate(
     input_path: Path, master_path: Path, candidate_path: Path
 ) -> list[dict[str, Any]]:
@@ -36,6 +44,7 @@ def validate_candidate(
     return expected_records
 
 
+# ▼ 候補を確認してバックアップ後に正本へ反映
 def promote_candidate(
     input_path: Path, master_path: Path, candidate_path: Path
 ) -> Path:
@@ -68,6 +77,7 @@ def promote_candidate(
     return backup_path
 
 
+# ▼ コマンドライン引数の受付と検証・反映の実行
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify and promote a reviewed master workbook candidate."

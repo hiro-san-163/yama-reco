@@ -1,3 +1,7 @@
+/* ■ ファイルの概要（このJSの役割・読み込まれるページ・操作するHTML要素） */
+// 山行記録一覧ページ（records/index.html）で、記事カードを条件で絞り込み、件数とページ送りを表示します。
+// 絞り込みフォーム、記事カード一覧、条件要約、件数表示、ページ送りを操作します。
+// ▼ 一覧ページの要素と絞り込み状態を準備する処理
 document.addEventListener('DOMContentLoaded', () => {
 
  const cards = Array.from(
@@ -28,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // sessionStorageから復元するページ番号
   let restoredPage = null;
 
+  // ▼ 絞り込み候補やイベントを準備し、初期結果を表示する処理
   initialize();
 
   function initialize() {
@@ -85,12 +90,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 }
 
+// ▼ 記事カードから絞り込み候補を作る処理
   function populateFilters() {
     populateSelect(areaFilter, getUniqueValues('recordArea'));
     populateSelect(genreFilter, getUniqueValues('recordGenre'));
     populateSelect(yearFilter, getUniqueValues('recordDate', value => value.slice(0, 4)));
   }
 
+  // ▼ 記事カードの情報から重複しない候補を集める処理
   function getUniqueValues(key, mapper) {
     const values = cards
       .map(card => mapper ? mapper(card.dataset[key] || '') : card.dataset[key])
@@ -99,6 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return [...new Set(values)].sort((a, b) => b.localeCompare(a, 'ja'));
   }
 
+  // ▼ 候補をセレクトボックスに追加する処理
   function populateSelect(select, values) {
     values.forEach(value => {
       const option = document.createElement('option');
@@ -108,12 +116,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ▼ エリア・ジャンル・年の条件を空に戻す処理
   function resetFilters() {
     areaFilter.value = '';
     genreFilter.value = '';
     yearFilter.value = '';
   }
   
+  // ▼ 条件に合う記事カードを並べ、件数とページ送りを表示する処理
   function renderResults() {
     const filtered = cards.filter(card => {
       const tags = (card.dataset.recordTags || '')
@@ -161,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
  }
 
+  // ▼ 選択中の絞り込み条件を画面に表示する処理
   function renderConditionSummary() {
     if (!recordsConditionSummary) return;
 
@@ -183,6 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
     recordsConditionSummary.hidden = !(shouldShowSummary && summaryParts.length);
   }
 
+  // ▼ モバイル画面で検索後のフォームと条件表示を切り替える処理
   function syncPanelVisibility() {
     const isMobile = mobileQuery.matches;
     const shouldHidePanel = Boolean(searchApplied && isMobile);
@@ -220,6 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // ▼ 現在の条件とページ番号をブラウザー内に保存する処理
   function saveSearchState() {
 
     const state = {
@@ -240,6 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   }
  
+  // ▼ 保存しておいた条件とページ番号を復元する処理
   function restoreSearchState() {
 
     const savedState =

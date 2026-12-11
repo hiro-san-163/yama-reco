@@ -1,6 +1,10 @@
+/* ■ ファイルの概要（このJSの役割・読み込まれるページ・操作するHTML要素） */
+// 山行記録ページの地図欄に、ヤマレコの地図を画面幅に合わせた大きさで表示します。
+// 操作する要素は data-url を持つ .yamareco-map 要素と、その中に作成する iframe です。
 (function () {
   "use strict";
 
+  // ▼ 地図URLを確認し、表示幅に合う地図iframeを用意する処理
   function renderMap(container) {
     var source = container.getAttribute("data-url");
     if (!source) return;
@@ -51,11 +55,13 @@
     }
   }
 
+  // ▼ ページ内の地図欄を探して表示する処理
   function initializeMaps() {
     var maps = document.querySelectorAll(".yamareco-map[data-url]");
     maps.forEach(renderMap);
   }
 
+  // ▼ ページ読み込み時と画面幅変更時に地図を調整する処理
   var resizeTimer;
   window.addEventListener("load", initializeMaps);
   window.addEventListener("resize", function () {

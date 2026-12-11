@@ -1,8 +1,10 @@
+/* ■ ファイルの概要（ブログ一覧・記事本文・画像キャプションの表示を調整） */
 /* ======================================
    PAGES LAYER: BLOG
    Blog page styles
 ====================================== */
 
+/* ▼ ブログページと記事一覧の配置 */
 .blog-page {
 
   padding-top: 2rem;
@@ -31,6 +33,7 @@
 
 }
 
+/* ▼ 記事カードへのリンク表示 */
 .blog-card-link {
   display: block;
   color: inherit;
@@ -53,6 +56,7 @@
   font-weight: 600;
 }
 
+/* ▼ 記事本文内の画像とキャプション */
 .post-content figure {
   margin: 2rem 0;
   text-align: center;

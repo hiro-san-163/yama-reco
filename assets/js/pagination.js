@@ -1,3 +1,7 @@
+/* ■ ファイルの概要（このJSの役割・読み込まれるページ・操作するHTML要素） */
+// 山行一覧・山行検索ページで、表示件数や現在ページを管理し、ページ送りボタンを作ります。
+// 操作する要素は表示件数のセレクトボックスとページ送りの表示領域です。
+// ▼ ページ番号と表示データを管理する処理
 class Pagination {
 
   constructor(pageSize = 10) {
@@ -84,6 +88,7 @@ class Pagination {
 
 window.Pagination = Pagination;
 
+// ▼ 表示件数の選択肢を作り、変更時の処理を登録する処理
 /**
  * 表示件数セレクトボックスを初期化する
  *
@@ -131,6 +136,7 @@ function setupPageSize(selectElement, pager, onChange, updatePager = true) {
 
 window.setupPageSize = setupPageSize;
 
+// ▼ ページ送りボタンを作り、選択ページの結果を再表示する処理
 /**
  * ページネーションを描画する
  *
@@ -153,6 +159,7 @@ function renderPagination(pager, container, onPageChange) {
   const EDGE_COUNT = 5;
   const SIDE_COUNT = 1;
 
+  // ▼ クリック時にページを移動するボタンを作る処理
   function createButton(label, page, disabled = false, active = false) {
 
     const button = document.createElement('button');
@@ -193,6 +200,7 @@ function renderPagination(pager, container, onPageChange) {
 
 }
   
+  // ▼ 最初・前・次・最後のページへ移動するボタンを配置する処理
   container.appendChild(
   createButton('«', 1, current === 1)
 　);
@@ -205,6 +213,7 @@ function renderPagination(pager, container, onPageChange) {
 
 if (totalPages <= maxVisiblePages) {
 
+  // ▼ ページ数が少ない場合はすべてのページ番号を表示する処理
   for (let page = 1; page <= totalPages; page++) {
 
     container.appendChild(
@@ -220,6 +229,7 @@ if (totalPages <= maxVisiblePages) {
 
 } else {
 
+// ▼ ページ数が多い場合は現在地の近くと端のページだけを表示する処理
 // 先頭ページ
 container.appendChild(
   createButton(

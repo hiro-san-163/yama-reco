@@ -1,17 +1,21 @@
+{% comment %} ■ ファイルの概要（全ページ共通のサイト名、ロゴ、ページ移動メニュー） {% endcomment %}
 <!-- ======================================
      SITE HEADER
      Branding + Global Navigation
 ====================================== -->
 
+<!-- ▼ 共通ヘッダー全体のエリア -->
 <header class="site-header">
 
   <div class="header-inner">
 
+    <!-- ▼ ロゴとサイト名からトップページへ移動するエリア -->
     <a
       href="{{ '/' | relative_url }}"
       class="site-brand"
       aria-label="{{ site.title }}">
 
+      {% comment %} ▼ サイトロゴが設定されている場合だけ画像を表示する処理 {% endcomment %}
       {% if site.logo %}
 
       <img
@@ -29,10 +33,12 @@
 
     </a>
 
+    <!-- ▼ ページ移動メニューのエリア -->
     <nav
       class="site-nav"
       aria-label="グローバルナビゲーション">
 
+      <!-- ▼ スマートフォン用のメニュー開閉ボタン -->
       <button
         class="nav-toggle"
         id="navToggle"
@@ -45,6 +51,7 @@
 
       </button>
 
+      <!-- ▼ 各ページへのリンクと現在地表示 -->
       <ul
         class="nav-menu"
         id="navMenu">
@@ -52,6 +59,7 @@
         <li>
           <a
             href="{{ '/' | relative_url }}"
+            {% comment %} ▼ 今いるページに応じて該当リンクを現在地として示す処理 {% endcomment %}
             {% if page.url == "/" %}
             aria-current="page"
             {% endif %}>
@@ -115,6 +123,7 @@
 
   </div>
 
+  <!-- ▼ メニュー表示時に背景へ重ねる領域 -->
   <div
     id="navOverlay"
     class="nav-overlay">

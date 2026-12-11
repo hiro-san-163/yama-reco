@@ -1,18 +1,23 @@
+/* ■ ファイルの概要（このCSSの役割・適用される画面やパーツ） */
+/* 検索や絞り込みで使うラベル、入力欄、選択欄、チェックボックスの共通見た目を設定します。 */
 /* ======================================
    COMPONENTS LAYER: FORM
    Form field and input styles
 ====================================== */
 
+/* ▼ 入力項目ごとのまとまりの余白を整えるスタイル */
 .form-group {
   margin-bottom: 1rem;
 }
 
+/* ▼ 入力欄の説明ラベルのスタイル */
 label {
   display: block;
   margin-bottom: 0.4rem;
   font-weight: 600;
 }
 
+/* ▼ 文字入力・選択などのフォーム部品の共通スタイル */
 input[type="text"],
 input[type="search"],
 input[type="number"],
@@ -26,6 +31,7 @@ textarea {
   background: var(--color-panel-bg);
 }
 
+/* ▼ フォーム部品にフォーカスしたときの目印のスタイル */
 input:focus,
 select:focus,
 textarea:focus {
@@ -33,12 +39,14 @@ textarea:focus {
   border-color: var(--color-primary);
 }
 
+/* ▼ チェックボックスを折り返して並べるスタイル */
 .checkbox-group {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
+/* ▼ チェック項目のラベルとチェック欄を横並びにするスタイル */
 .checkbox-group label {
   display: flex;
   align-items: center;

@@ -1,3 +1,10 @@
+"""
+■ ファイルの概要
+このファイルは、山行記録の各処理で共通して使う項目定義、入力チェック、
+日付や文字列の整形、Excel・JSONの読み書きをまとめています。
+入力は各関数に渡すExcelファイルやJSONファイル、出力は関数に指定する
+ExcelファイルやJSONファイルです。このファイル単独では処理を実行しません。
+"""
 from __future__ import annotations
 
 import json
@@ -68,10 +75,12 @@ DATE_RANGE_RE = re.compile(r"\s*(?:～|〜|~|から)\s*")
 SIGNATURE_RE = re.compile(r"\[[^\]\r\n]+\]\s*--")
 
 
+# ▼ 入力データのエラーを表す例外
 class WorkflowError(ValueError):
     """Raised when an input does not match the record workflow schema."""
 
 
+# ▼ 空欄かどうかを判定
 def is_blank(value: Any) -> bool:
     if value is None:
         return True
@@ -82,6 +91,7 @@ def is_blank(value: Any) -> bool:
     return False
 
 
+# ▼ 値を記録用の文字列に整形
 def text_value(value: Any) -> str:
     if is_blank(value):
         return ""
@@ -92,6 +102,7 @@ def text_value(value: Any) -> str:
     return str(value)
 
 
+# ▼ 日付の一部分を読み取る
 def _parse_date_part(
     value: str, default_year: int | None = None, default_month: int | None = None
 ) -> date:
@@ -112,6 +123,7 @@ def _parse_date_part(
         raise WorkflowError(f"Invalid date {value!r}: {error}") from error
 
 
+# ▼ Excelの日程欄から開始日と終了日を読み取る
 def parse_schedule(value: Any, workbook_epoch: Any) -> tuple[date, date | None]:
     """Parse a single date or a Japanese date range from a workbook cell."""
     if is_blank(value):
@@ -147,10 +159,12 @@ def parse_schedule(value: Any, workbook_epoch: Any) -> tuple[date, date | None]:
     return start, end
 
 
+# ▼ 感想文から定型署名を取り除く
 def clean_summary(value: Any) -> str:
     return SIGNATURE_RE.sub("", text_value(value))
 
 
+# ▼ 記録ページURLから記録IDを取り出す
 def extract_record_id(url: str) -> str:
     match = RECORD_ID_RE.search(url)
     if match is None:
@@ -158,6 +172,7 @@ def extract_record_id(url: str) -> str:
     return match.group(1)
 
 
+# ▼ 1件分の記録が共通仕様を満たすか確認
 def validate_record(record: dict[str, Any], require_sm2: bool = False) -> None:
     missing = [field for field in FIELDS if field not in record]
     if missing:
@@ -226,6 +241,7 @@ def validate_record(record: dict[str, Any], require_sm2: bool = False) -> None:
             )
 
 
+# ▼ Excelファイルを読み取り用に開く
 def _open_workbook(path: Path):
     try:
         workbook = load_workbook(path, read_only=True, data_only=False)
@@ -239,6 +255,7 @@ def _open_workbook(path: Path):
     return workbook
 
 
+# ▼ 見出し行から列と項目の対応を作る
 def _header_columns(header_cells: tuple[Any, ...], source: bool) -> dict[str, int]:
     columns: dict[str, int] = {}
     seen: set[str] = set()
@@ -270,6 +287,7 @@ def _header_columns(header_cells: tuple[Any, ...], source: bool) -> dict[str, in
     return columns
 
 
+# ▼ 元のExcelから各行の情報を読み込む
 def read_source_rows(path: Path) -> tuple[Any, list[dict[str, Any]]]:
     workbook = _open_workbook(path)
     worksheet = workbook.worksheets[0]
@@ -304,6 +322,7 @@ def read_source_rows(path: Path) -> tuple[Any, list[dict[str, Any]]]:
     return workbook.epoch, records
 
 
+# ▼ 整形済みExcelを読み込み、記録内容を検証
 def read_normalized_workbook(path: Path) -> list[dict[str, Any]]:
     workbook = _open_workbook(path)
     worksheet = workbook.worksheets[0]
@@ -362,6 +381,7 @@ def read_normalized_workbook(path: Path) -> list[dict[str, Any]]:
     return records
 
 
+# ▼ 整形済みの記録をExcelに書き出す
 def write_normalized_workbook(
     records: list[dict[str, Any]], output_path: Path, sheet_title: str = "records"
 ) -> None:
@@ -390,6 +410,7 @@ def write_normalized_workbook(
     save_workbook_atomic(workbook, output_path)
 
 
+# ▼ Excelを一時ファイル経由で安全に保存
 def save_workbook_atomic(workbook: Workbook, output_path: Path) -> None:
     output_path = output_path.resolve()
     if not output_path.parent.is_dir():
@@ -410,6 +431,7 @@ def save_workbook_atomic(workbook: Workbook, output_path: Path) -> None:
             os.unlink(temporary_path)
 
 
+# ▼ JSONを一時ファイル経由で安全に保存
 def save_json_atomic(value: Any, output_path: Path) -> None:
     output_path = output_path.resolve()
     if not output_path.parent.is_dir():
@@ -434,6 +456,7 @@ def save_json_atomic(value: Any, output_path: Path) -> None:
             os.unlink(temporary_path)
 
 
+# ▼ JSONファイルを読み込む
 def load_json(path: Path) -> Any:
     try:
         with path.open(encoding="utf-8") as input_file:

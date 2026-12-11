@@ -1,3 +1,4 @@
+/* ■ ファイルの概要（山行記録詳細の写真・概要・コース・ギャラリーと画面幅別表示を調整） */
 /* ======================================
 
    RECORD DETAIL PAGE
@@ -772,6 +773,7 @@
 
 }
 /* Detail overview: keep the main photo column compact on desktop and tablet. */
+/* ▼ タブレット以上での写真と詳細情報の配置 */
 @media (min-width: 641px) {
   .record-overview.has-media-column {
     display: grid;
@@ -787,6 +789,7 @@
   }
 }
 
+/* ▼ PC表示の概要文・詳細情報・ギャラリー */
 @media (min-width: 769px) {
   .record-expandable-text.is-collapsed {
     display: -webkit-box;

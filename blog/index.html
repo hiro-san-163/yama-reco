@@ -2,9 +2,12 @@
 layout: default
 title: ブログ
 ---
+{% comment %} ■ ファイルの概要（日常タグの付いたブログ記事を一覧表示するページ） {% endcomment %}
 
+<!-- ▼ ブログ一覧ページ全体のエリア -->
 <section class="container blog-page">
 
+<!-- ▼ ページタイトルと説明 -->
 <header class="page-header">
 
   <h1>ブログ</h1>
@@ -15,12 +18,16 @@ title: ブログ
 
 </header>
 
+{% comment %} ▼ 日常タグが付いた記事だけを一覧対象にする処理 {% endcomment %}
 {% assign posts = site.posts | where_exp: "post", "post.tags contains '日常'" %}
 
+{% comment %} ▼ 対象記事があるかどうかで一覧または案内文を切り替える処理 {% endcomment %}
 {% if posts.size > 0 %}
 
+<!-- ▼ ブログ記事カードの一覧 -->
 <div class="post-list">
 
+  {% comment %} ▼ 対象記事を順番にカードとして表示する処理 {% endcomment %}
   {% for post in posts %}
 
   <a class="blog-card-link" href="{{ post.url | relative_url }}">
@@ -35,6 +42,7 @@ title: ブログ
         <div class="card-meta card-meta-standard">
           {{ post.date | date: "%Y-%m-%d" }}
 
+          {% comment %} ▼ 記事にタグがあればタグ一覧を表示する処理 {% endcomment %}
           {% if post.tags %}
           <span class="tags">
             {% for tag in post.tags %}
@@ -44,6 +52,7 @@ title: ブログ
           {% endif %}
         </div>
 
+        {% comment %} ▼ 記事の抜粋がある場合に短い説明を表示する処理 {% endcomment %}
         {% if post.excerpt %}
         <p class="card-summary card-text-standard">
           {{ post.excerpt | strip_html | truncate: 120 }}

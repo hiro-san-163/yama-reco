@@ -1,8 +1,10 @@
+/* ■ ファイルの概要（活動ログ一覧の検索条件・件数・カードと画面幅別表示を調整） */
 /* ======================================
    PAGES LAYER: LOGS INDEX
    Logs list page styles
 ====================================== */
 
+/* ▼ ログ一覧と検索フォーム */
 .logs-page {
   padding-top: 2rem;
   padding-bottom: 2rem;
@@ -68,6 +70,7 @@
   min-width: 6.5rem;
 }
 
+/* ▼ 検索結果の件数とログカード */
 .logs-count {
 
   margin-bottom: 1rem;
@@ -127,6 +130,7 @@
 
 /* Shared: Condition summary and condition bar */
 
+/* ▼ 適用中の検索条件の表示 */
 .logs-condition-summary {
 
   margin-bottom: 1rem;
@@ -153,6 +157,7 @@
   display: none;
 }
 
+/* ▼ PC表示の検索フォームと一覧 */
 @media (min-width: 769px) {
 
   .logs-page {
@@ -237,6 +242,7 @@
 
 }
 
+/* ▼ 広い画面での検索フォームとカード間隔 */
 @media (min-width: 1024px) {
 
   .logs-filter {
@@ -272,6 +278,7 @@
 
 }
 
+/* ▼ スマートフォン表示のカードと検索フォーム */
 @media (max-width: 768px) {
 
   .log-card-title {

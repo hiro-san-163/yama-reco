@@ -2,9 +2,12 @@
 layout: default
 title: 山行検索
 ---
+{% comment %} ■ ファイルの概要（複数の山行データを条件検索する画面） {% endcomment %}
 
+<!-- ▼ 山行検索ページ全体のエリア -->
 <section class="logs-page container">
 
+  <!-- ▼ ページタイトルのエリア -->
   <header class="page-header">
 
     <h1>山行検索</h1>
@@ -13,6 +16,7 @@ title: 山行検索
 
   </header>
 
+  <!-- ▼ 検索対象、キーワード、絞り込み、並び順を指定するフォーム -->
   <section
     id="logsFilterPanel"
     class="logs-filter">
@@ -78,6 +82,7 @@ title: 山行検索
     </div>
   </section>
 
+  <!-- ▼ 適用中の検索条件と条件変更ボタン -->
   <div
     id="logsConditionBar"
     class="logs-condition-bar"
@@ -99,6 +104,7 @@ title: 山行検索
 
   </div>
 
+  <!-- ▼ 検索結果の件数 -->
   <div class="logs-count">
 
     <span id="logsCount">
@@ -107,12 +113,14 @@ title: 山行検索
 
   </div>
 
+  <!-- ▼ 検索結果とページ送りを表示する領域 -->
   <div id="logsList" class="logs-list"></div>
 
   <div id="pagination" class="pagination"></div>
 
 </section>
 
+<!-- ▼ 検索画面で使うベースURLとJavaScript -->
 <script>
 const BASE_URL = "{{ site.baseurl }}";
 </script>

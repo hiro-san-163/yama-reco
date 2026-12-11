@@ -1,3 +1,7 @@
+/* ■ ファイルの概要（このJSの役割・読み込まれるページ・操作するHTML要素） */
+// 全ページ共通のナビゲーションメニューを開閉します。
+// 操作する要素は #navToggle、#navMenu、#navOverlay と、ページ本体のスクロール状態です。
+// ▼ ナビゲーションの取得と利用できる要素の確認
 document.addEventListener('DOMContentLoaded', () => {
 
   const toggle = document.getElementById('navToggle');
@@ -8,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let isOpen = false;
 
+  // ▼ メニューを開いて背景スクロールを止める処理
   function openMenu() {
     if (isOpen) return;
 
@@ -19,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = 'hidden';
   }
 
+  // ▼ メニューを閉じて背景スクロールを元に戻す処理
   function closeMenu() {
     if (!isOpen) return;
 
@@ -30,10 +36,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   }
 
+  // ▼ 現在の状態に合わせてメニューを開閉する処理
   function toggleMenu() {
     isOpen ? closeMenu() : openMenu();
   }
 
+  // ▼ ボタン、背景、リンクの操作でメニューを切り替える処理
   toggle.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -54,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // ▼ 画面サイズや向きが変わったときにメニュー状態を整える処理
   window.addEventListener('resize', () => {
     if (window.innerWidth > 768) closeMenu();
   });

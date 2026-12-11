@@ -1,3 +1,11 @@
+"""
+■ ファイルの概要
+このスクリプトは、外部メンバーの山行記録Excelを読み込み、既存の記録と重複しない
+行だけをメンバー別の正本ExcelとJSONに追加します。
+入力は--inputで指定する作業用Excelと--memberのメンバー識別子です。
+出力先は設定済みのdataフォルダー内にあるメンバー別正本ExcelとJSONで、
+既存Excelがある場合は更新前にバックアップを作成します。
+"""
 from __future__ import annotations
 
 import argparse
@@ -64,10 +72,12 @@ JAPANESE_DATE_RE = re.compile(
 )
 
 
+# ▼ 入力データや処理内容のエラーを表す例外
 class ProcessError(ValueError):
     pass
 
 
+# ▼ 空欄や欠損値かどうかを判定
 def is_nan(value: Any) -> bool:
     if value is None:
         return True
@@ -78,6 +88,7 @@ def is_nan(value: Any) -> bool:
     return False
 
 
+# ▼ 値を記録用の文字列に整える
 def clean_text(value: Any) -> str:
     if is_nan(value):
         return ""
@@ -86,10 +97,12 @@ def clean_text(value: Any) -> str:
     return str(value)
 
 
+# ▼ 前後の空白を除いた文字列にする
 def clean_trimmed(value: Any) -> str:
     return clean_text(value).strip()
 
 
+# ▼ Excelや日本語表記の日付を日付型に変換
 def parse_date_part(value: Any, default_year: int | None = None, default_month: int | None = None) -> date:
     if isinstance(value, datetime):
         return value.date()
@@ -126,6 +139,7 @@ def parse_date_part(value: Any, default_year: int | None = None, default_month: 
         raise ProcessError(f"Invalid date {value!r}: {error}") from error
 
 
+# ▼ 日程欄から開始日と終了日を読み取る
 def parse_schedule(value: Any) -> tuple[str, str]:
     if is_nan(value):
         raise ProcessError("The schedule/date cell is empty.")
@@ -143,6 +157,7 @@ def parse_schedule(value: Any) -> tuple[str, str]:
     return start.isoformat(), end.isoformat()
 
 
+# ▼ 開始日と終了日から山行日数を計算
 def calculate_duration(date_s: str, date_e: str) -> str:
     start = date.fromisoformat(date_s)
     end = date.fromisoformat(date_e or date_s)
@@ -153,6 +168,7 @@ def calculate_duration(date_s: str, date_e: str) -> str:
     return str((end - start).days + 1)
 
 
+# ▼ 記録の日付や各項目を共通形式にそろえる
 def normalize_dates(record: dict[str, Any]) -> dict[str, str]:
     date_s = clean_trimmed(record.get("date_s"))
     date_e = clean_trimmed(record.get("date_e"))
@@ -193,6 +209,7 @@ def normalize_dates(record: dict[str, Any]) -> dict[str, str]:
     return normalized
 
 
+# ▼ 重複確認に使う記録IDまたはURLを取得
 def record_key(record: dict[str, str]) -> str:
     record_id = clean_trimmed(record.get("record_id"))
     if record_id:
@@ -200,6 +217,7 @@ def record_key(record: dict[str, str]) -> str:
     return clean_trimmed(record.get("yamareco_url"))
 
 
+# ▼ 作業用Excelを読み込み、記録データに変換
 def read_source_workbook(path: Path) -> list[dict[str, str]]:
     path = path.resolve()
     if not path.is_file():
@@ -292,6 +310,7 @@ def read_source_workbook(path: Path) -> list[dict[str, str]]:
     return records
 
 
+# ▼ 正本Excelを読み込み、記録データに変換
 def read_master_workbook(path: Path) -> list[dict[str, str]]:
     path = path.resolve()
     if not path.is_file():
@@ -335,6 +354,7 @@ def read_master_workbook(path: Path) -> list[dict[str, str]]:
     return read_source_workbook(path)
 
 
+# ▼ 代替の正本JSONを読み込み、記録データに変換
 def read_json_records(path: Path) -> list[dict[str, str]]:
     path = path.resolve()
     if not path.is_file():
@@ -363,6 +383,7 @@ def read_json_records(path: Path) -> list[dict[str, str]]:
     return records
 
 
+# ▼ 記録一覧を正本Excelとして保存
 def write_master_workbook(path: Path, records: list[dict[str, str]]) -> None:
     path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -392,6 +413,7 @@ def write_master_workbook(path: Path, records: list[dict[str, str]]) -> None:
     workbook.close()
 
 
+# ▼ 記録一覧をJSONとして保存
 def write_json(path: Path, records: list[dict[str, str]]) -> None:
     path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -406,6 +428,7 @@ def write_json(path: Path, records: list[dict[str, str]]) -> None:
             temporary.unlink()
 
 
+# ▼ 更新前の正本Excelのバックアップを作成
 def create_backup(master_path: Path) -> Path:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     backup_path = master_path.with_name(
@@ -421,6 +444,7 @@ def create_backup(master_path: Path) -> Path:
     return backup_path
 
 
+# ▼ 記録を日付とIDの新しい順に並べる
 def sort_records(records: list[dict[str, str]]) -> list[dict[str, str]]:
     def sort_key(record: dict[str, str]) -> tuple[str, str]:
         return (record["date_s"], record_key(record))
@@ -428,6 +452,7 @@ def sort_records(records: list[dict[str, str]]) -> list[dict[str, str]]:
     return sorted(records, key=sort_key, reverse=True)
 
 
+# ▼ 指定メンバーの既存データに新しい記録を追加
 def process_member(member: str, input_path: Path) -> tuple[int, int, int, Path, Path]:
     if member not in MEMBERS_CONFIG:
         raise ProcessError(
@@ -468,6 +493,7 @@ def process_member(member: str, input_path: Path) -> tuple[int, int, int, Path, 
     return len(new_records), duplicate_count, len(merged_records), master_path, json_path
 
 
+# ▼ コマンドライン引数の形式を定義
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Merge external Yamareco Excel records into the master workbook and JSON."
@@ -487,6 +513,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# ▼ 引数を読み取り、記録の取り込みを実行
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)

@@ -1,8 +1,11 @@
+/* ■ ファイルの概要（このCSSの役割・適用される画面やパーツ） */
+/* トップページや山行一覧、記事詳細などで使うカード共通の形と文字の配置を設定します。 */
 /* ======================================
    COMPONENTS LAYER: CARD
    Card component styles
 ====================================== */
 
+/* ▼ 汎用カードの背景、枠線、角丸、影のスタイル */
 /* ------------------------------
    Generic card
 ------------------------------ */
@@ -33,6 +36,7 @@
   margin-top: 0.75rem;
 }
 
+/* ▼ PC画面でカード内のタイトル・本文などをそろえるスタイル */
 @media (min-width: 769px) {
 
   .card-content-standard {
@@ -82,6 +86,7 @@
 
 }
 
+/* ▼ トップページと山行一覧で使う記録カードの基本スタイル */
 /* ------------------------------
    Record cards
    HOME / 山行記録 共通
@@ -111,6 +116,7 @@
   border-color: var(--color-primary-light);
 }
 
+/* ▼ トップページのカード全体をリンクとして表示するスタイル */
 /* HOME側のリンク */
 .home-record-card > a {
   display: flex;
@@ -120,6 +126,7 @@
   text-decoration: none;
 }
 
+/* ▼ 山行一覧のカードリンクのスタイル */
 /* 山行記録側のリンク */
 .record-card-link {
   display: block;
@@ -131,6 +138,7 @@
   display: flex;
 }
 
+/* ▼ カード内の写真のサイズと切り抜き方を整えるスタイル */
 /* 写真 */
 .home-record-image,
 .record-card-image {
@@ -149,6 +157,7 @@
   object-fit: cover;
 }
 
+/* ▼ カード内の本文領域の配置と余白を整えるスタイル */
 /* 本文 */
 .home-record-content,
 .record-card-content {
@@ -161,6 +170,7 @@
   gap: 0.5rem;
 }
 
+/* ▼ カードタイトルの文字を整えるスタイル */
 /* タイトル */
 .home-record-title,
 .record-card-title {
@@ -171,6 +181,7 @@
   color: var(--color-text);
 }
 
+/* ▼ 日付や場所などの補足情報を並べるスタイル */
 /* メタ情報 */
 .home-record-meta,
 .record-card-meta {
@@ -183,6 +194,7 @@
   gap: 0.25rem;
 }
 
+/* ▼ カードの概要文を読みやすく表示するスタイル */
 /* 概要 */
 .home-record-summary,
 .record-card-summary {
@@ -192,6 +204,7 @@
   color: var(--color-text);
 }
 
+/* ▼ トップページの概要文を3行までに制限するスタイル */
 /* HOMEだけ概要3行に制限 */
 .home-record-card .home-record-summary {
   display: -webkit-box;
@@ -200,6 +213,7 @@
   overflow: hidden;
 }
 
+/* ▼ PC画面でカードの余白と概要文の行間を調整するスタイル */
 @media (min-width: 769px) {
 
   .home-record-content,
@@ -215,6 +229,7 @@
 
 }
 
+/* ▼ スマートフォンで写真と本文を縦に並べるスタイル */
 /* ------------------------------
    Responsive
 ------------------------------ */

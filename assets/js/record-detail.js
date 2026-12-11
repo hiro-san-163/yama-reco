@@ -1,8 +1,13 @@
+/* ■ ファイルの概要（このJSの役割・読み込まれるページ・操作するHTML要素） */
+// 全ページ共通で読み込まれ、山行記録詳細ページに対象要素がある場合に、概要・コース情報の折りたたみや地図表示などを行います。
+// 操作する要素は記録情報カード、メイン写真、続きを読むボタン、記事内リンク、地図ボタンです。
+// ▼ 詳細ページの表示を準備する処理
 document.addEventListener('DOMContentLoaded', () => {
 
   const expandButtons = document.querySelectorAll('.record-expand-button');
   const desktopLayout = window.matchMedia('(min-width: 769px)');
 
+  // ▼ 写真の高さに合わせて説明文を折りたたむ状態に整える処理
   const updateExpandableContent = () => {
     const card = document.querySelector('.record-info');
     const photo = document.querySelector('.record-main-image img');
@@ -74,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
+  // ▼ 画面描画後に折りたたみ表示を更新する処理
   const scheduleExpandableUpdate = () => {
     window.requestAnimationFrame(() => {
       updateExpandableContent();
@@ -86,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('load', scheduleExpandableUpdate);
   window.addEventListener('pageshow', scheduleExpandableUpdate);
 
+  // ▼ 写真の読み込み後にも折りたたみ表示を調整する処理
   document.querySelectorAll('.record-main-image img').forEach((image) => {
     if (image.complete) {
       scheduleExpandableUpdate();
@@ -94,12 +101,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // ▼ 記録間を移動するときページ先頭へ戻す処理
   document.querySelectorAll('.record-navigation a').forEach((link) => {
     link.addEventListener('click', () => {
       window.scrollTo(0, 0);
     });
   });
 
+  // ▼ 一覧へ戻る操作を行う処理
   const returnButton = document.getElementById('recordsReturnButton');
   if (returnButton) {
     returnButton.addEventListener('click', (event) => {
@@ -108,6 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ▼ 地図ボタンから画面サイズに合ったポップアップを開く処理
   document.querySelectorAll('.record-map-button[data-map-url]').forEach((button) => {
     button.addEventListener('click', (event) => {
       event.preventDefault();

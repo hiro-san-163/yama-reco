@@ -1,9 +1,11 @@
 ---
 ---
 
+{% comment %} ■ ファイルの概要（全ページ共通のHTML枠。ヘッダー、本文、フッターなどを配置） {% endcomment %}
 <!DOCTYPE html>
 <html lang="ja">
 
+<!-- ▼ ページ情報や表示設定を読み込む領域 -->
 <head>
 
   <meta charset="utf-8">
@@ -12,8 +14,10 @@
     name="viewport"
     content="width=device-width, initial-scale=1">
 
+  <!-- ▼ ページ名とサイト名を組み合わせてタイトルを表示 -->
   <title>
 
+    {% comment %} ▼ ページタイトルがあればサイト名と並べ、なければサイト名だけにする処理 {% endcomment %}
     {% if page.title %}
 
       {{ page.title }} | {{ site.title }}
@@ -51,18 +55,23 @@
 
 </head>
 
+<!-- ▼ 画面に表示する共通レイアウト -->
 <body id="top">
 
+  {% comment %} ▼ 共通ヘッダー部品を読み込む処理 {% endcomment %}
   {% include header.html %}
 
     <main class="site-main">
 
+    {% comment %} ▼ 各ページ固有の本文をここに差し込む処理 {% endcomment %}
     {{ content }}
 
   </main>
 
+  {% comment %} ▼ 共通フッター部品を読み込む処理 {% endcomment %}
   {% include footer.html %}
 
+    {% comment %} ▼ 全ページ共通とトップページ専用のスクリプトを読み込む処理 {% endcomment %}
     <script src="{{ '/assets/js/navigation.js' | relative_url }}"></script>
   {% if page.title == "HOME" %}
     <script src="{{ '/assets/js/home-images.js' | relative_url }}"></script>

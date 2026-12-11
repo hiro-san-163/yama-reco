@@ -1,8 +1,10 @@
+/* ■ ファイルの概要（山行記録一覧の絞り込み・カード・検索条件と画面幅別表示を調整） */
 /* ======================================
    PAGES LAYER: RECORDS INDEX
    Records list page styles
 ====================================== */
 
+/* ▼ 記録一覧の検索フォーム */
 .records-page {
   padding-top: 2rem;
   padding-bottom: 2rem;
@@ -41,6 +43,7 @@
   display: none;
 }
 
+/* ▼ 件数と山行カードの一覧 */
 .records-count {
 
   margin-bottom: 1rem;
@@ -119,6 +122,7 @@
 
 /* Shared: Condition summary and condition bar */
 
+/* ▼ 適用中の検索条件と検索状態の表示 */
 .records-condition-summary {
 
   flex: 1;
@@ -148,6 +152,7 @@
 
 }
 
+/* ▼ PC表示の検索フォームと山行カード */
 @media (min-width: 769px) {
 
   .records-page {
@@ -208,6 +213,7 @@
 
 }
 
+/* ▼ スマートフォン表示の検索フォームと山行カード */
 @media (max-width: 768px) {
 
   .records-filter {

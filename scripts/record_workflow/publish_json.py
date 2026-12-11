@@ -1,3 +1,10 @@
+"""
+■ ファイルの概要
+このスクリプトは、記録JSON候補の形式や本番データとの差分を確認し、
+必要な場合はバックアップを取って本番JSONを更新します。
+入力は--candidateの候補JSONと--productionの本番JSONです。出力は--apply指定時の
+本番JSON更新とバックアップで、指定がなければ差分の確認結果のみです。
+"""
 from __future__ import annotations
 
 import argparse
@@ -16,6 +23,7 @@ from scripts.record_workflow.common import (
 )
 
 
+# ▼ JSONが記録データの形式と重複防止ルールを満たすか確認
 def validate_json_records(
     value: Any, source: Path, require_clean_maps: bool = False
 ) -> list[dict[str, Any]]:
@@ -39,6 +47,7 @@ def validate_json_records(
     return records
 
 
+# ▼ 現在の記録と候補を比較して追加・削除・変更を整理
 def compare_records(
     current: list[dict[str, Any]], candidate: list[dict[str, Any]]
 ) -> tuple[list[str], list[str], dict[str, list[str]]]:
@@ -58,6 +67,7 @@ def compare_records(
     return added, removed, changed
 
 
+# ▼ 差分を確認し、条件を満たす場合だけ本番JSONを更新
 def publish_candidate(
     candidate_path: Path,
     production_path: Path,
@@ -106,6 +116,7 @@ def publish_candidate(
     return added, removed, changed, backup_path
 
 
+# ▼ コマンドライン引数の受付と候補の確認・反映
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Review a full JSON candidate and optionally promote it with a backup."

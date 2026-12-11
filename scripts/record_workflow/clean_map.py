@@ -1,3 +1,11 @@
+"""
+■ ファイルの概要
+このスクリプトは、Excelの「map」列にあるiframeなどから地図URLを取り出し、
+確認済みのExcelファイルとして保存します。
+入力は--inputで指定する.xlsxファイル、出力は--outputで指定するファイル
+（省略時は_map_cleanedを付けたファイル）です。--in-placeの場合は元ファイルを
+バックアップしてから更新します。
+"""
 from __future__ import annotations
 
 import argparse
@@ -21,6 +29,7 @@ TRAILING_ATTRIBUTES_RE = re.compile(
 )
 
 
+# ▼ URLの形式確認
 def is_http_url(value: str) -> bool:
     if not value or any(character.isspace() for character in value):
         return False
@@ -33,6 +42,7 @@ def is_http_url(value: str) -> bool:
     return parsed.scheme.lower() in ("http", "https") and bool(parsed.netloc)
 
 
+# ▼ 地図欄からURLを取り出す処理
 def clean_map_value(value: object) -> tuple[str, str]:
     if is_blank(value):
         return "", "blank"
@@ -64,6 +74,7 @@ def clean_map_value(value: object) -> tuple[str, str]:
     raise WorkflowError("No valid map URL could be extracted.")
 
 
+# ▼ 地図欄がURLだけでできているか確認
 def require_clean_map(value: object, record_id: str) -> None:
     if is_blank(value):
         return
@@ -74,11 +85,13 @@ def require_clean_map(value: object, record_id: str) -> None:
         )
 
 
+# ▼ バックアップファイル名の作成
 def backup_path_for(path: Path) -> Path:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     return path.with_name(f"{path.stem}.backup_{timestamp}{path.suffix}")
 
 
+# ▼ Excelファイルの地図欄を一括整理
 def clean_workbook(
     input_path: Path, output_path: Path | None = None, in_place: bool = False
 ) -> tuple[int, int, int]:
@@ -172,6 +185,7 @@ def clean_workbook(
     return len(changes), unchanged_count, error_count
 
 
+# ▼ コマンドライン引数の受付と処理の実行
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Extract map URLs from iframe code in an .xlsx workbook."

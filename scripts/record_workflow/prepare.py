@@ -1,3 +1,10 @@
+"""
+■ ファイルの概要
+このスクリプトは、元の山行記録Excelを共通形式に整え、要約作成用の情報を
+ExcelとJSONに書き出します。
+入力は--inputで指定する元Excel、出力は--outputの準備済みExcelと
+--copilot-outputの要約依頼用JSONです（JSONの出力先は省略できます）。
+"""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +33,7 @@ COPILOT_PROMPT = (
 )
 
 
+# ▼ 元の記録を読み取り、共通形式に整える
 def prepare_records(input_path: Path) -> list[dict[str, object]]:
     workbook_epoch, source_rows = read_source_rows(input_path)
     prepared: list[dict[str, object]] = []
@@ -67,6 +75,7 @@ def prepare_records(input_path: Path) -> list[dict[str, object]]:
     return prepared
 
 
+# ▼ コマンドライン引数の受付と準備ファイルの作成
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Normalize a Yamareco workbook and prepare Copilot summary input."

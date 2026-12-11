@@ -1,8 +1,11 @@
+/* ■ ファイルの概要（このCSSの役割・適用される画面やパーツ） */
+/* サイト全体の初期表示を整え、本文・画像・リンク・フォームなどの共通ルールを設定します。 */
 /* ======================================
    BASE LAYER: RESET & BASE STYLES
    Browser normalization and base element styles
 ====================================== */
 
+/* ▼ ブラウザーごとの初期設定をそろえるスタイル */
 *,
 *::before,
 *::after {
@@ -13,6 +16,7 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ▼ 本文の文字、余白、背景を整えるスタイル */
 body {
 
   margin: 0;
@@ -41,6 +45,7 @@ body {
   background-attachment: fixed;
 }
 
+/* ▼ 背景の上に薄い色を重ねるスタイル */
 body::before {
 
   content: "";
@@ -57,6 +62,7 @@ body::before {
 
 }
 
+/* ▼ PC画面で本文の行間を調整するスタイル */
 @media (min-width: 769px) {
 
   body {
@@ -65,6 +71,7 @@ body::before {
 
 }
 
+/* ▼ 画像を親要素の幅に収めるスタイル */
 img {
 
   display: block;
@@ -73,6 +80,7 @@ img {
 
 }
 
+/* ▼ リンクの基本色と下線を整えるスタイル */
 a {
 
   color: inherit;
@@ -80,6 +88,7 @@ a {
 
 }
 
+/* ▼ リストと表の初期余白・表示を整えるスタイル */
 ul,
 ol {
 
@@ -99,6 +108,7 @@ table {
 
 }
 
+/* ▼ ボタンやフォーム部品の文字を本文にそろえるスタイル */
 button,
 input,
 select,
@@ -112,6 +122,7 @@ textarea {
    Navigation State
 ====================================== */
 
+/* ▼ ナビゲーション展開中に背景スクロールを止めるスタイル */
 body.nav-open {
 
   position: fixed;

@@ -1,8 +1,11 @@
+/* ■ ファイルの概要（このCSSの役割・適用される画面やパーツ） */
+/* 全ページで使う中央寄せの幅、本文領域、見出し、余白用の共通レイアウトを設定します。 */
 /* ======================================
    LAYOUT LAYER: COMMON
    Container, sections, and common layout utilities
 ====================================== */
 
+/* ▼ ページ内容の最大幅と左右余白を整えるスタイル */
 .container {
 
   max-width: var(--container-width);
@@ -14,12 +17,14 @@
 
 }
 
+/* ▼ ページ本文が最低限の高さを保つスタイル */
 .site-main {
 
   min-height: 60vh;
 
 }
 
+/* ▼ ページタイトルと説明文をまとめる見出し領域のスタイル */
 /* Shared page heading block */
 
 .page-header {
@@ -30,6 +35,7 @@
   color: var(--color-text-light);
 }
 
+/* ▼ 各ページ内の区切り領域に上下余白を付けるスタイル */
 .section {
 
   padding-top: 2rem;
@@ -37,6 +43,7 @@
 
 }
 
+/* ▼ 文字揃えを切り替える共通補助スタイル */
 .text-center {
   text-align: center;
 }
@@ -45,6 +52,7 @@
   text-align: right;
 }
 
+/* ▼ PC画面で見出しとセクションの余白を調整するスタイル */
 @media (min-width: 769px) {
 
   .page-header {

@@ -1,13 +1,16 @@
 ---
 layout: default
 ---
+{% comment %} ■ ファイルの概要（山行記事の写真、地図、行程、概要などを表示するレイアウト） {% endcomment %}
 
+<!-- ▼ 山行記録ページ全体のエリア -->
 <article class="record-page container">
 
   <!-- ======================================
        TITLE
   ======================================= -->
 
+  <!-- ▼ 山行タイトルのエリア -->
   <header class="record-header">
 
     <h1 class="record-title">
@@ -16,6 +19,7 @@ layout: default
 
   </header>
 
+  {% comment %} ▼ 写真または地図の有無を調べ、メディア欄を表示するか決める処理 {% endcomment %}
   {% assign has_media_column = false %}
   {% if page.tm and page.tm != "" %}
     {% assign has_media_column = true %}
@@ -26,9 +30,11 @@ layout: default
 
   <div class="record-overview{% if has_media_column %} has-media-column{% endif %}">
 
+    {% comment %} ▼ 写真や地図がある場合だけ左側のメディア欄を作る処理 {% endcomment %}
     {% if has_media_column %}
     <div class="record-main-column">
 
+      {% comment %} ▼ メイン写真と、設定されていれば写真説明を表示する処理 {% endcomment %}
       {% if page.tm and page.tm != "" %}
       <section class="record-main-image">
 
@@ -45,6 +51,7 @@ layout: default
       </section>
       {% endif %}
 
+      {% comment %} ▼ 地図URLが登録されている場合に地図を開くリンクを表示する処理 {% endcomment %}
       {% if page.map and page.map != "" %}
       <section class="record-map">
         <a
@@ -61,10 +68,12 @@ layout: default
     </div>
     {% endif %}
 
+    <!-- ▼ 日程、場所、概要、コース情報などのエリア -->
     <div class="record-info card card-body card-content-standard">
 
       <div class="record-meta card-meta-standard">
 
+        {% comment %} ▼ 登録されている山行の日付や場所などの情報を表示する処理 {% endcomment %}
         {% if page.date_s %}
         <span>{{ page.date_s }}</span>
         {% endif %}
@@ -74,6 +83,7 @@ layout: default
         {% endif %}
 
         {% if page.duration %}
+          {% comment %} ▼ 日数を泊数と日数の表記に変換する処理 {% endcomment %}
           {% assign duration = page.duration | plus: 0 %}
           {% if duration == 1 %}
           <span>日帰り</span>
@@ -100,6 +110,7 @@ layout: default
 
       </div>
 
+      {% comment %} ▼ 概要文がある場合に山行概要を表示する処理 {% endcomment %}
       {% if page.sm2 %}
       <section class="record-section">
 
@@ -120,6 +131,7 @@ layout: default
       </section>
       {% endif %}
 
+      {% comment %} ▼ コース時間または補足情報がある場合にコース欄を表示する処理 {% endcomment %}
       {% if page.course_time or page.course_note %}
       <section class="record-section">
 
@@ -164,6 +176,7 @@ layout: default
        GALLERY
   ======================================= -->
 
+  {% comment %} ▼ いずれかのギャラリー写真がある場合に写真一覧を表示する処理 {% endcomment %}
   {% if page.gp1 or page.gp2 or page.gp3 %}
 
   <section class="record-section">
@@ -172,6 +185,7 @@ layout: default
 
     <div class="gallery-grid">
 
+      {% comment %} ▼ 登録されているギャラリー写真と説明を順番に表示する処理 {% endcomment %}
       {% if page.gp1 %}
 
       <figure class="gallery-item">
@@ -230,7 +244,9 @@ layout: default
        EXTERNAL LINK
   ======================================= -->
 
+  <!-- ▼ 外部サイトへのリンクと一覧への戻り口 -->
   <div class="record-external-actions">
+    {% comment %} ▼ ヤマレコURLがある場合に外部リンクを表示する処理 {% endcomment %}
     {% if page.yamareco_url %}
     <section class="record-section record-external-links">
       <h2>外部リンク</h2>
@@ -260,11 +276,13 @@ layout: default
        PREV / NEXT
   ======================================= -->
 
+  <!-- ▼ 前後の山行へ移動するエリア -->
   <nav class="record-navigation">
 
 
     <div class="record-nav-prev">
 
+      {% comment %} ▼ 前の記事がある場合に前の山行へのリンクを表示する処理 {% endcomment %}
       {% if page.previous %}
 
         <a href="{{ page.previous.url | relative_url }}">
@@ -277,6 +295,7 @@ layout: default
 
     <div class="record-nav-next">
 
+      {% comment %} ▼ 次の記事がある場合に次の山行へのリンクを表示する処理 {% endcomment %}
       {% if page.next %}
 
         <a href="{{ page.next.url | relative_url }}">

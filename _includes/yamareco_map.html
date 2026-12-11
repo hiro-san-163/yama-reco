@@ -1,2 +1,4 @@
+{% comment %} ■ ファイルの概要（山行ページにヤマレコ地図を表示するための部品） {% endcomment %}
+<!-- ▼ 地図表示先と地図読み込み用スクリプト -->
 <div class="yamareco-map" data-url="{{ include.url | escape }}"></div>
 <script defer src="{{ '/assets/js/yamareco_map.js' | relative_url }}"></script>

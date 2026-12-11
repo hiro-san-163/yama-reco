@@ -1,8 +1,10 @@
+/* ■ ファイルの概要（Aboutページの余白・見出し・画面幅ごとの表示を調整） */
 /* ======================================
    PAGES LAYER: ABOUT
    About page styles
 ====================================== */
 
+/* ▼ Aboutページ全体の基本レイアウト */
 .about-page {
   padding-top: 2rem;
   padding-bottom: 2rem;
@@ -17,6 +19,7 @@
   border-bottom: 2px solid var(--color-border);
 }
 
+/* ▼ スマートフォン表示の余白と本文 */
 @media (max-width: 768px) {
   .about-page {
     padding-top: 1.5rem;
@@ -41,6 +44,7 @@
   }
 }
 
+/* ▼ PC表示の説明カード */
 @media (min-width: 769px) {
   .about-section-card {
     padding: 1.25rem 1.5rem;

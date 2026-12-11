@@ -1,3 +1,7 @@
+/* ■ ファイルの概要（このJSの役割・読み込まれるページ・操作するHTML要素） */
+// 山行検索ページ（logs/index.html）で、複数の山行データを読み込み、条件検索・並べ替え・ページ送りを行います。
+// 検索フォーム、検索条件の表示欄、件数・結果一覧、ページ送りを操作します。
+// ▼ 検索対象データの設定
 const DATA_SOURCES = [
   {
     id: 'hiro',
@@ -24,6 +28,7 @@ const DATA_SOURCES = [
 
 document.addEventListener('DOMContentLoaded', async () => {
 
+  // ▼ ページの要素と検索状態を準備する処理
   const logsPage = document.querySelector('.logs-page');
   const pageDescription = document.querySelector('.page-description');
   const sourceCheckboxGroup = document.querySelector('.logs-filter-sources .checkbox-group');
@@ -71,6 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // ▼ 各データファイルを読み込んで検索画面を開始する処理
   try {
     const recordsBySource = await Promise.all(DATA_SOURCES.map(async source => {
       const response = await fetch(`${BASE_URL}/data/${source.fileName}`);
@@ -86,6 +92,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     logsList.innerHTML = '<p>データの読み込みに失敗しました。</p>';
   }
 
+  // ▼ データの形式をそろえる処理
   function normalizeRecord(item, source) {
     return {
       ...item,
@@ -95,6 +102,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
   }
 
+  // ▼ 検索画面の初期設定と操作イベントを登録する処理
   function initialize() {
     populateFilters();
 
@@ -129,6 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderResults();
   }
 
+  // ▼ 条件をリセットして検索欄を表示する処理
   function resetAndShowFilters() {
     resetFilters();
     searchApplied = false;
@@ -136,6 +145,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderResults();
   }
 
+  // ▼ 検索後の画面で検索欄と条件要約を切り替える処理
   function syncSearchPanelVisibility() {
     const isMobile = mobileQuery.matches;
     const shouldHidePanel = Boolean(searchApplied && isMobile);
@@ -160,6 +170,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // ▼ 検索条件を初期状態に戻す処理
   function resetFilters() {
     keywordFilter.value = '';
     areaFilter.value = '';
@@ -174,6 +185,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     sortFilter.value = 'date_desc';
   }
 
+  // ▼ データから絞り込み選択肢を作る処理
   function populateFilters() {
     populateSelect(areaFilter, getUniqueValues('area'));
     populateSelect(genreFilter, getUniqueValues('genre'));
@@ -181,6 +193,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     populateSelect(monthFilter, getUniqueValues('month'));
   }
 
+  // ▼ データの中から重複しない選択肢を集める処理
   function getUniqueValues(key) {
     return [...new Set(
       allRecords
@@ -189,6 +202,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     )].sort((a, b) => a.localeCompare(b, 'ja'));
   }
 
+  // ▼ 選択肢をセレクトボックスに追加する処理
   function populateSelect(select, values) {
     values.forEach(value => {
       const option = document.createElement('option');
@@ -198,6 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // ▼ 条件に合う結果とページ送りを画面に表示する処理
   function renderResults() {
     currentResults = sortRecords(getFilteredRecords());
     pager.setData(currentResults);
@@ -217,6 +232,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     syncSearchPanelVisibility();
   }
 
+  // ▼ 選択された条件に合う山行記録を取り出す処理
   function getFilteredRecords() {
     const keyword = keywordFilter.value.trim().toLowerCase();
     const area = areaFilter.value;
@@ -247,6 +263,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // ▼ 検索結果を日付またはタイトル順に並べる処理
   function sortRecords(records) {
     const sorted = [...records];
 
@@ -267,6 +284,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return sorted;
   }
 
+  // ▼ 現在の検索条件を短い説明文にする処理
   function renderConditionSummary() {
     if (!logsConditionSummary) return;
 
@@ -275,6 +293,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     logsConditionSummary.hidden = !summaryParts.length;
   }
 
+  // ▼ 選択中の条件を画面表示用の一覧にまとめる処理
   function getConditionSummaryParts() {
     const enabledSources = new Set(
       [...document.querySelectorAll('input[name="dataSource"]:checked')]
@@ -317,6 +336,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return summaryParts;
   }
 
+  // ▼ 並び順の値を読みやすい名前に変換する処理
   function getSortLabel(value) {
     switch (value) {
       case 'date_asc':
@@ -330,11 +350,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // ▼ 長い概要文をカード表示用に短くする処理
   function truncateSummary(text) {
     if (!text) return '';
     return text.length > 100 ? `${text.substring(0, 100)}…` : text;
   }
 
+  // ▼ 山行記録1件分の検索結果カードを作る処理
   function createResultCard(record) {
     const sourceConfig = DATA_SOURCES.find(source => source.id === record.source);
 
