@@ -1,6 +1,32 @@
+const DATA_SOURCES = [
+  {
+    id: 'hiro',
+    label: 'hiro-san',
+    fileName: 'records_master.json',
+    bgColor: 'rgba(20, 75, 51, 0.14)',
+    textColor: 'var(--color-primary-dark)'
+  },
+  {
+    id: 'sb',
+    label: 'silverboy',
+    fileName: 'SBrecords.json',
+    bgColor: 'rgba(30, 100, 180, 0.14)',
+    textColor: '#1e5ab0'
+  },
+  {
+    id: 'st',
+    label: 'ショウタン',
+    fileName: 'STrecords.json',
+    bgColor: 'rgba(140, 90, 40, 0.16)',
+    textColor: '#8b4b1a'
+  }
+];
+
 document.addEventListener('DOMContentLoaded', async () => {
 
   const logsPage = document.querySelector('.logs-page');
+  const pageDescription = document.querySelector('.page-description');
+  const sourceCheckboxGroup = document.querySelector('.logs-filter-sources .checkbox-group');
   const logsList = document.getElementById('logsList');
   const logsCount = document.getElementById('logsCount');
   const logsFilterPanel = document.getElementById('logsFilterPanel');
@@ -8,10 +34,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const logsConditionSummary = document.getElementById('logsConditionSummary');
   const logsShowFiltersButton = document.getElementById('logsShowFiltersButton');
   const paginationContainer = document.getElementById('pagination');
-
-  const sourceHiro = document.getElementById('sourceHiro');
-  const sourceSB = document.getElementById('sourceSB');
-  const sourceST = document.getElementById('sourceST');
 
   const keywordFilter = document.getElementById('keywordFilter');
   const areaFilter = document.getElementById('areaFilter');
@@ -31,28 +53,33 @@ document.addEventListener('DOMContentLoaded', async () => {
   let searchApplied = false;
   let currentResults = [];
 
+  if (pageDescription) {
+    const labels = DATA_SOURCES.map(source => source.label).join('、');
+    pageDescription.textContent = `「${labels}の山行記録を横断検索できます。」`;
+  }
+
+  if (sourceCheckboxGroup) {
+    DATA_SOURCES.forEach(source => {
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.name = 'dataSource';
+      checkbox.value = source.id;
+      checkbox.checked = true;
+      label.append(checkbox, ` ${source.label}`);
+      sourceCheckboxGroup.appendChild(label);
+    });
+  }
+
   try {
-    const [hiroData, sbData, stData] = await Promise.all([
-      fetch(`${BASE_URL}/data/records_master.json`).then(response => {
-        if (!response.ok) throw new Error('records_master.json');
-        return response.json();
-      }),
-      fetch(`${BASE_URL}/data/SBrecords.json`).then(response => {
-        if (!response.ok) throw new Error('SBrecords.json');
-        return response.json();
-      }),
-      fetch(`${BASE_URL}/data/STrecords.json`).then(response => {
-        if (!response.ok) throw new Error('STrecords.json');
-        return response.json();
-      })
-    ]);
+    const recordsBySource = await Promise.all(DATA_SOURCES.map(async source => {
+      const response = await fetch(`${BASE_URL}/data/${source.fileName}`);
+      if (!response.ok) throw new Error(source.fileName);
+      const records = await response.json();
+      return records.map(item => normalizeRecord(item, source.id));
+    }));
 
-    allRecords = [
-      ...hiroData.map(item => normalizeRecord(item, 'hiro')),
-      ...sbData.map(item => normalizeRecord(item, 'sb')),
-      ...stData.map(item => normalizeRecord(item, 'st'))
-    ];
-
+    allRecords = recordsBySource.flat();
     initialize();
   } catch (error) {
     console.error(error);
@@ -140,9 +167,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     yearFilter.value = '';
     monthFilter.value = '';
 
-    sourceHiro.checked = true;
-    sourceSB.checked = true;
-    sourceST.checked = true;
+    document.querySelectorAll('input[name="dataSource"]').forEach(source => {
+      source.checked = true;
+    });
 
     sortFilter.value = 'date_desc';
   }
@@ -197,11 +224,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const year = yearFilter.value;
     const month = monthFilter.value;
 
-    const enabledSources = [];
-
-    if (sourceHiro.checked) enabledSources.push('hiro');
-    if (sourceSB.checked) enabledSources.push('sb');
-    if (sourceST.checked) enabledSources.push('st');
+    const enabledSources = [...document.querySelectorAll('input[name="dataSource"]:checked')]
+      .map(source => source.value);
 
     return allRecords.filter(record => {
       if (!enabledSources.includes(record.source)) return false;
@@ -252,14 +276,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function getConditionSummaryParts() {
-    const sources = [];
-    if (sourceHiro.checked) sources.push('hiro-san');
-    if (sourceSB.checked) sources.push('silverboy');
-    if (sourceST.checked) sources.push('ショウタン');
+    const enabledSources = new Set(
+      [...document.querySelectorAll('input[name="dataSource"]:checked')]
+        .map(source => source.value)
+    );
+    const sources = DATA_SOURCES
+      .filter(source => enabledSources.has(source.id))
+      .map(source => source.label);
 
     const summaryParts = [];
 
-    if (sources.length !== 3) {
+    if (sources.length !== DATA_SOURCES.length) {
       summaryParts.push(`対象データ: ${sources.length ? sources.join(' / ') : 'なし'}`);
     }
 
@@ -309,22 +336,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function createResultCard(record) {
-    const sourceLabel = {
-      hiro: 'hiro-san',
-      sb: 'silverboy',
-      st: 'ショウタン'
-    }[record.source];
+    const sourceConfig = DATA_SOURCES.find(source => source.id === record.source);
 
     const card = document.createElement('a');
 
     card.href = record.yamareco_url;
     card.target = '_blank';
     card.rel = 'noopener noreferrer';
-    card.className = `log-card source-${record.source}`;
+    card.className = 'log-card';
+    if (sourceConfig) {
+      card.style.setProperty('--source-bg', sourceConfig.bgColor);
+      card.style.setProperty('--source-color', sourceConfig.textColor);
+    }
 
     card.innerHTML = `
       <div class="log-card-content card-content-standard">
-        <div class="log-card-source card-source-label">${sourceLabel}</div>
+        <div class="log-card-source card-source-label">${sourceConfig ? sourceConfig.label : record.source}</div>
         <h2 class="log-card-title card-title-standard">${record.title || ''}</h2>
         <div class="log-card-meta card-meta-standard">
           ${record.date_s || ''}

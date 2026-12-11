@@ -41,7 +41,7 @@
 }
 
 .logs-filter-sources .checkbox-group {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .logs-filter-fields {
@@ -121,22 +121,8 @@
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-
-}
-
-.log-card.source-hiro .log-card-source {
-  background: rgba(20, 75, 51, 0.14);
-  color: var(--color-primary-dark);
-}
-
-.log-card.source-sb .log-card-source {
-  background: rgba(30, 100, 180, 0.14);
-  color: #1e5ab0;
-}
-
-.log-card.source-st .log-card-source {
-  background: rgba(140, 90, 40, 0.16);
-  color: #8b4b1a;
+  background: var(--source-bg, rgba(100, 110, 120, 0.14));
+  color: var(--source-color, #4a5568);
 }
 
 /* Shared: Condition summary and condition bar */
