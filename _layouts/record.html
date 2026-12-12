@@ -277,15 +277,32 @@ layout: default
   ======================================= -->
 
   <!-- ▼ 前後の山行へ移動するエリア -->
+  {% assign record_posts = site.posts | where_exp: "post", "post.tags contains '山行記録'" %}
+  {% assign previous_record = nil %}
+  {% assign next_record = nil %}
+  {% assign current_record_found = false %}
+  {% assign newer_record = nil %}
+  {% for record in record_posts %}
+    {% if current_record_found %}
+      {% assign previous_record = record %}
+      {% break %}
+    {% endif %}
+    {% if record.url == page.url %}
+      {% assign next_record = newer_record %}
+      {% assign current_record_found = true %}
+    {% endif %}
+    {% assign newer_record = record %}
+  {% endfor %}
+
   <nav class="record-navigation">
 
 
     <div class="record-nav-prev">
 
       {% comment %} ▼ 前の記事がある場合に前の山行へのリンクを表示する処理 {% endcomment %}
-      {% if page.previous %}
+      {% if previous_record %}
 
-        <a href="{{ page.previous.url | relative_url }}">
+        <a href="{{ previous_record.url | relative_url }}">
           ← 前の山行
         </a>
 
@@ -296,9 +313,9 @@ layout: default
     <div class="record-nav-next">
 
       {% comment %} ▼ 次の記事がある場合に次の山行へのリンクを表示する処理 {% endcomment %}
-      {% if page.next %}
+      {% if next_record %}
 
-        <a href="{{ page.next.url | relative_url }}">
+        <a href="{{ next_record.url | relative_url }}">
           次の山行 →
         </a>
 
