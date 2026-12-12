@@ -5,15 +5,17 @@
 2. **日常運用プロンプト集（ステップ1〜4）**: スクリプト完成後、毎回の山行記録追加時に上から順に使用します。
 3. **メンテナンス用プロンプト**: 既存の正本Excel（`records_master.xlsx`）の `map` 列を一括修正するときに使用します。
 
+> 注意：このプロンプト集は旧ワークフロー仕様に基づく履歴資料です。現在の運用では[管理・運営マニュアル](管理・運営マニュアル.md)を優先してください。参照する旧仕様書は `docs/archive/` にあります。
+
 ---
 
 ## 1. 初回引き継ぎプロンプト（開発スタート用）
-※リポジトリに `yamareco_workflow_spec.md` を保存したあと、以下をコピーして Copilot Chat に送信してください。
+※以下は旧仕様に基づくプロンプトです。実行前に、現在の運用手順と異なる内容がないか確認してください。
 
 ```markdown
-@workspace #file:yamareco_workflow_spec.md
+@workspace #file:docs/archive/yamareco_workflow_spec.md
 
-上記の仕様書（yamareco_workflow_spec.md）に基づき、新規山行記録の生成・追加ワークフローを自動化するPythonスクリプト群と検証コードをリポジトリ内に実装したいです。
+上記の仕様書（docs/archive/yamareco_workflow_spec.md）に基づき、新規山行記録の生成・追加ワークフローを自動化するPythonスクリプト群と検証コードをリポジトリ内に実装したいです。
 
 【前提・運用方針・作業スタイル】
 1. 外部のLLM API（OpenAI等）は使わず、工程2の `sm2`（180〜230文字の要約）の生成は VS Code の Copilot Chat 上で行う半自動ハイブリッド構成（2-A: Python前処理 → 2-B: Copilotによる要約生成 → 2-C: Python取り込み＆文字数検証）にします。
@@ -35,9 +37,9 @@
 **タイミング**: ヤマレコCSVを `recordsyyyymmdd.xlsx` として作業フォルダに保存した直後
 
 ```markdown
-@workspace #file:yamareco_workflow_spec.md #file:recordsyyyymmdd.xlsx
+@workspace #file:docs/archive/yamareco_workflow_spec.md #file:recordsyyyymmdd.xlsx
 
-仕様書（yamareco_workflow_spec.md）の「工程2」を実行してください。
+仕様書（docs/archive/yamareco_workflow_spec.md）の「工程2」を実行してください。
 
 1. 前処理スクリプトを実行し、23項目への整形・日付/日数/ID算出・summaryの署名削除を行う。
 2. 整形された各レコードの `summary` をもとに、仕様書の「sm2（一覧表示用要約）生成ルール（180〜230文字・時系列・箇条書き禁止）」に従って `sm2` を生成する。
@@ -57,7 +59,7 @@
 **タイミング**: 写真・地図URLの貼り付けと保存が終わったあと
 
 ```markdown
-@workspace #file:yamareco_workflow_spec.md #file:recordsyyyymmdd.xlsx
+@workspace #file:docs/archive/yamareco_workflow_spec.md #file:recordsyyyymmdd.xlsx
 
 工程3（写真・コメント・地図URLの登録）が完了しました。
 仕様書の「工程4〜工程6」を順に実行してください。
@@ -71,7 +73,7 @@
 **タイミング**: ステップ3で表示された JSON の差分を確認し、問題ないと判断したあと
 
 ```markdown
-@workspace #file:yamareco_workflow_spec.md
+@workspace #file:docs/archive/yamareco_workflow_spec.md
 
 先ほど確認したJSONの差分で問題ありません。本番JSONへの反映と「工程7」を実行してください。
 
@@ -86,7 +88,7 @@
 ※実行前に必ず `records_master.xlsx` のバックアップ（`records_master_backup_yyyymmdd.xlsx`）を作成してから貼り付けてください。
 
 ```markdown
-@workspace #file:records_master.xlsx #file:yamareco_workflow_spec.md
+@workspace #file:records_master.xlsx #file:docs/archive/yamareco_workflow_spec.md
 
 既存の正本ファイル（records_master.xlsx）の全レコードについて、工程4の「地図インラインフレーム用コードの除去スクリプト」を実行してください。
 

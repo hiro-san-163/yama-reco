@@ -1,4 +1,4 @@
-> **現行仕様について：**本書は旧版の詳細資料です。現行のサイト全体像や仕様は、[システム仕様書.md](./システム仕様書.md)を優先してください。実際の作業では[管理・運営マニュアル.md](./管理・運営マニュアル.md)の手順を確認してください。
+> **現行仕様について：**本書は旧版の詳細資料です。現行のサイト全体像や仕様は、[システム仕様書.md](../システム仕様書.md)を優先してください。実際の作業では[管理・運営マニュアル.md](../管理・運営マニュアル.md)の手順を確認してください。
 
 # 山行記録ワークフロー自動化ツール
 
@@ -85,7 +85,7 @@ python -m scripts.record_workflow.validate_posts --records data\records_master.j
 
 記事名は `YYYY-MM-DD-<record_id>.md`、Front Matterは既存23項目・`layout: "record"`・`tags: "山行記録"` に準拠します。`duration` は既存記事と同じ引用符付き文字列です。生成先はレビュー用で、既存記事を上書きしません。検証後、承認された新規ファイルだけを `_posts/` に追加します。
 
-地図URLはFront Matterにそのまま保持し、[yamareco_map.html](../_includes/yamareco_map.html) と [yamareco_map.js](../assets/js/yamareco_map.js) が画面幅に応じたiframeを生成します。ローカル表示とJekyllビルドを確認してから公開してください。
+地図URLはFront Matterにそのまま保持し、[yamareco_map.html](../../_includes/yamareco_map.html) と [yamareco_map.js](../../assets/js/yamareco_map.js) が画面幅に応じたiframeを生成します。ローカル表示とJekyllビルドを確認してから公開してください。
 
 ## テスト
 

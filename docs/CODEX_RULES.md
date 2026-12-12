@@ -133,8 +133,8 @@ records_master.json は records_master.xlsx から作成する派生データで
 
 ただし
 
-* DATA_SPEC_V1-rev1.md
-* V5_SPEC_1-1.md
+* [データ作成仕様書.md](データ作成仕様書.md)
+* [システム仕様書.md](システム仕様書.md)
 
 を更新すること
 
@@ -144,7 +144,7 @@ md生成ルール
 
 records_master.xlsx を正本とし、そこから作成した records_master.json から md を生成する。
 
-Excel→JSON 変換は `excel_to_json.py` で行う。既定の出力先は `data/records_master.generated.json` とし、既存の `records_master.json` を自動で上書きしない。生成結果を確認して承認された場合のみ、本番JSONへ反映する。JSON→Markdown の生成スクリプトは現状のリポジトリ内では確認できていない。既存投稿の変更、生成物の本番反映、運用手順の変更は別途承認を得る。
+Excel→JSON 変換は `excel_to_json.py` で行う。既定の出力先は `data/records_master.generated.json` とし、既存の `records_master.json` を自動で上書きしない。生成結果を確認して承認された場合のみ、本番JSONへ反映する。JSON→Markdown は [`scripts/record_workflow/generate_posts.py`](../scripts/record_workflow/generate_posts.py) で行う。既存投稿の変更、生成物の本番反映、運用手順の変更は別途承認を得る。
 
 ⸻
 
