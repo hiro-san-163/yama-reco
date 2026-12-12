@@ -64,7 +64,7 @@ python -m scripts.record_workflow.merge_master --input work\04-map-clean.xlsx --
 まず既存の変換処理でJSON候補を作ります。
 
 ```powershell
-python excel_to_json.py --input work\05-master-candidate.xlsx --output work\06-records-candidate.json
+python scripts\excel_to_json.py --input work\05-master-candidate.xlsx --output work\06-records-candidate.json
 python -m scripts.record_workflow.publish_json --candidate work\06-records-candidate.json --production data\records_master.json
 ```
 

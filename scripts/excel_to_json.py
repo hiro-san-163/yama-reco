@@ -39,8 +39,9 @@ FIELDS = (
     "gp3",
     "gpfg3",
 )
-DEFAULT_INPUT = Path(__file__).resolve().parent / "data" / "records_master.xlsx"
-DEFAULT_OUTPUT = Path(__file__).resolve().parent / "data" / "records_master.generated.json"
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_INPUT = ROOT / "data" / "records_master.xlsx"
+DEFAULT_OUTPUT = ROOT / "data" / "records_master.generated.json"
 
 
 # ▼ Excelを読み込み、項目と各行の内容を検証

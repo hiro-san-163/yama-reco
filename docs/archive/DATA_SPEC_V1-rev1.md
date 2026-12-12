@@ -16,7 +16,7 @@ hiro-san の山行データの正本は `records_master.xlsx` とする。`recor
 
 山行データの追加・修正は Excel 正本に対して行い、JSON や Markdown を正本として直接編集しない。
 
-Excel→JSON 変換は `excel_to_json.py` で行う。JSON→Markdown の生成スクリプトは現在のリポジトリ内では確認できていない。
+Excel→JSON 変換は `scripts/excel_to_json.py` で行う。JSON→Markdown の生成スクリプトは現在のリポジトリ内では確認できていない。
 
 外部協力者データとして SBrecords.json および STrecords.json を利用する。
 
@@ -576,7 +576,7 @@ records_master.xlsx はV5の基幹データである。山行データの新規�
 
 records_master.json は Excel 正本から作成する派生データであり、records/index・record.html 用の Markdown 生成と logs/index 検索に利用する。
 
-Excel→JSON 変換は `excel_to_json.py` で行う。JSON→Markdown の自動生成処理は現状のリポジトリ内では確認できていない。変換後は正本との整合性を確認し、承認された手順で各派生データを更新する。
+Excel→JSON 変換は `scripts/excel_to_json.py` で行う。JSON→Markdown の自動生成処理は現状のリポジトリ内では確認できていない。変換後は正本との整合性を確認し、承認された手順で各派生データを更新する。
 
 ## 現状と運用範囲（As-Is / To-Be）
 
@@ -592,7 +592,7 @@ Excel→JSON 変換は `excel_to_json.py` で行う。JSON→Markdown の自動�
 
 * 今回のデータ追加フローは新規山行記録の追加を対象とする。登録済み記録の訂正・更新は対象外とし、別途確認・承認を得る。
 * ヤマレコからの取得、AIによる項目整理・概要作成、写真・コメント・地図URLのExcel入力は手動で行う。
-* ExcelからJSONへの変換と形式検証は `excel_to_json.py` で行う。生成先は既定で `data/records_master.generated.json` とし、本番JSONを自動上書きしない。
+* ExcelからJSONへの変換と形式検証は `scripts/excel_to_json.py` で行う。生成先は既定で `data/records_master.generated.json` とし、本番JSONを自動上書きしない。
 * 生成JSONの内容・件数・IDを確認し、承認後に `data/records_master.json` へ反映する。
 * 新規IDのMarkdown投稿は既存ファイルを上書きせずに追加する。JSONからMarkdownを生成する自動処理は未実装のため、現状はこの工程を自動化済みと扱わない。
 * Jekyllのビルドと、JSONの全IDに対応する投稿が存在することを確認してから公開する。GitHubへの反映は手動で行う。
@@ -608,7 +608,7 @@ python -m pip install -r requirements.txt
 変換を実行する。
 
 ```powershell
-python excel_to_json.py
+python scripts\excel_to_json.py
 ```
 
 既定では `data/records_master.generated.json` に出力する。既存の `data/records_master.json` は上書きしない。出力内容を確認してから、承認された手順で本番用JSONを更新する。入力・出力先を変える場合は `--input` と `--output` を指定する。
@@ -622,7 +622,7 @@ python excel_to_json.py
 * 文字列項目の空セルはJSONで空文字列 `""` とする。`null` への置換や、空値の自動補完は行わない。
 * 変換対象となる項目は本書のスキーマに限定し、書式設定だけがある余分な行・列をデータとして扱わない。
 
-旧版の `records_master.json` には全レコードにスキーマ外の `"None": ""` 項目が含まれていた。この項目は正本Excelの定義列に存在しないため、`excel_to_json.py` は出力しない。仕様書や変換処理の更新のみでは既存JSONを変更しない。
+旧版の `records_master.json` には全レコードにスキーマ外の `"None": ""` 項目が含まれていた。この項目は正本Excelの定義列に存在しないため、`scripts/excel_to_json.py` は出力しない。仕様書や変換処理の更新のみでは既存JSONを変更しない。
 
 ⸻
 

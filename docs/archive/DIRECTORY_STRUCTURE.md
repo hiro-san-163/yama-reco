@@ -12,7 +12,8 @@
 │   ├─ records_master.json
 │   ├─ SBrecords.json
 │   └─ STrecords.json
-├─ excel_to_json.py
+├─ scripts/
+│   └─ excel_to_json.py
 ├─ requirements.txt
 │
 ├─ records/

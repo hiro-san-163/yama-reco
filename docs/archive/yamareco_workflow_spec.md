@@ -22,7 +22,7 @@
 | **3** | **メディア情報登録** | 代表写真・ギャラリー写真・地図のURLとコメントを手動登録 | 手動 | URLの貼り付け漏れ・誤りがないことの確認 |
 | **4** | **地図コード整形** | `map` 列に貼り付けたインラインフレーム用コードの除去 | スクリプト | URLのみが正しく抽出されているかの自動チェック |
 | **5** | **正本への統合** | `records_master.xlsx` との重複確認および先頭への降順追加 | スクリプト | `record_id` の重複ゼロ、ソート順の自動検証 |
-| **6** | **JSON生成・反映** | `excel_to_json.py` によるJSON生成、差分確認、本番JSON反映 | スクリプト＋承認 | 生成JSONと本番JSONの差分確認・承認 |
+| **6** | **JSON生成・反映** | `scripts/excel_to_json.py` によるJSON生成、差分確認、本番JSON反映 | スクリプト＋承認 | 生成JSONと本番JSONの差分確認・承認 |
 | **7** | **Markdown化・公開** | JSONからのMarkdown生成、ローカルビルド検証、GitHub反映 | スクリプト＋手動 | IDと記事の対応、Jekyllビルド、レスポンシブ表示の確認 |
 
 ---
@@ -148,7 +148,7 @@
 ---
 
 ### 工程6：JSON生成および本番データへの反映【スクリプト＋承認】
-1. 既存の変換スクリプト（`excel_to_json.py`）を実行し、追加分のJSONデータを生成する。
+1. 既存の変換スクリプト（`scripts/excel_to_json.py`）を実行し、追加分のJSONデータを生成する。
 2. 生成された追加JSONデータを、降順で既存JSONデータの先頭に追加する。
 3. **検証・承認ポイント**: 生成されたJSONと本番JSONの差分（diff）を出力・確認し、問題がないことを承認した上で本番JSONデータへ反映する。
 
@@ -225,7 +225,7 @@ python -m scripts.record_workflow.promote_master `
 
 ```powershell
 # 工程6: 候補Excelから候補JSONを生成し、まず差分を確認
-python excel_to_json.py `
+python scripts\excel_to_json.py `
   --input work\records-master-candidate.xlsx `
   --output work\records-master-candidate.json
 python -m scripts.record_workflow.publish_json `

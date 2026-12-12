@@ -49,7 +49,7 @@ STrecords.json	ショウタン 山行データ
 
 山行データの新規追加は records_master.xlsx に対して行う。今回の運用範囲に既存記録の訂正・更新は含めない。records_master.json と Markdown は Excel 正本から作成する派生データであり、正本として直接編集しない。
 
-Excel→JSON 変換は `excel_to_json.py` で行う。既定の出力先は `data/records_master.generated.json` であり、既存の `records_master.json` は自動で上書きしない。生成結果の確認・本番JSONへの反映およびGitHubへの公開は手動で行う。JSONから記事候補を作る処理は `scripts/record_workflow/generate_posts.py` として実装済みである。候補は `_posts/` へ直接書かず、既定では `work/generated_posts/` に出力し、内容確認後に手動で公開記事へ加える。`validate_posts.py` でJSON・既存記事・候補記事のIDと日付を照合する。
+Excel→JSON 変換は `scripts/excel_to_json.py` で行う。既定の出力先は `data/records_master.generated.json` であり、既存の `records_master.json` は自動で上書きしない。生成結果の確認・本番JSONへの反映およびGitHubへの公開は手動で行う。JSONから記事候補を作る処理は `scripts/record_workflow/generate_posts.py` として実装済みである。候補は `_posts/` へ直接書かず、既定では `work/generated_posts/` に出力し、内容確認後に手動で公開記事へ加える。`validate_posts.py` でJSON・既存記事・候補記事のIDと日付を照合する。
 
 ## Markdown候補生成
 
@@ -198,7 +198,7 @@ records_master.json（派生データ）
 
 records_master.json を直接検索してはならない。
 
-Excel→JSON 変換は `excel_to_json.py` で実行できる。JSONからのMarkdown候補生成は `scripts/record_workflow/generate_posts.py`、公開記事とのID・日付照合は `scripts/record_workflow/validate_posts.py` が行う。候補は `work/generated_posts/` に出力され、内容を確認してから `_posts/` へ手動で追加する。
+Excel→JSON 変換は `scripts/excel_to_json.py` で実行できる。JSONからのMarkdown候補生成は `scripts/record_workflow/generate_posts.py`、公開記事とのID・日付照合は `scripts/record_workflow/validate_posts.py` が行う。候補は `work/generated_posts/` に出力され、内容を確認してから `_posts/` へ手動で追加する。
 
 ---
 
