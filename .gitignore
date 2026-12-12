@@ -4,3 +4,8 @@ _site/
 /work/
 __pycache__/
 *.py[cod]
+
+# 山行データ・バックアップファイルの除外
+data/*.backup_*
+data/archive/
+data/*~*.xlsx
