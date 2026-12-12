@@ -68,8 +68,15 @@ ridk exec bundle exec jekyll serve --host 0.0.0.0
 
 詳細は以下を参照。
 
-- docs/V5_SPEC_1-1.md
+- [docs/システム仕様書.md](docs/システム仕様書.md) - 現行サイト全体の構成・データの流れ・ページ機能
+- [docs/管理・運営マニュアル.md](docs/管理・運営マニュアル.md) - 最新の山行記録追加・復旧手順
+- [docs/データ作成仕様書.md](docs/データ作成仕様書.md) - 現行データ項目・型・制限
+- [docs/V5_SPEC_1-1.md](docs/V5_SPEC_1-1.md) - 旧版仕様（現行のシステム仕様書を優先）
 - docs/CODEX_RULES.md
-- docs/DATA_SPEC_V1-rev1.md
 - docs/DIRECTORY_STRUCTURE.md
-- docs/CSS_ARCHITECTURE.md - CSS設計（モジュールアーキテクチャ）
+- docs/RECORD_WORKFLOW_AUTOMATION.md - スクリプトの詳細
+- [docs/CSS管理台帳.md](docs/CSS管理台帳.md) - 現行CSS全22ファイル・Rev.4保守ルールの統合台帳
+- [docs/制作計画書.md](docs/制作計画書.md) - Rev.4〜Rev.6の制作ロードマップ
+- [docs/CSS_ARCHITECTURE_V1.md](docs/CSS_ARCHITECTURE_V1.md) - 旧版CSS設計資料（現行CSS管理台帳を優先）
+
+旧版の山行記録マニュアルと `DATA_SPEC_V1-rev1.md` は履歴・参考情報です。コマンドやデータ仕様に差がある場合は、上記の現行マニュアルとデータ作成仕様書を優先してください。

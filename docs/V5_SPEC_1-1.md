@@ -1,9 +1,11 @@
+> **現行仕様について：**本書は旧版資料です。内容と現行実装が異なる場合は、[現行のシステム仕様書.md](./システム仕様書.md)を優先してください。
+
 V5_SPEC.md
 
 改訂日：2026-11-15
 Version：Ver.1.2
 
-本書はV5システム全体の最上位仕様書であり、各詳細仕様書（DATA_SPEC、DIRECTORY_STRUCTURE等）は本書を基準とする。
+本書は旧版のV5仕様書である。現在の構成・実装に関する仕様は、冒頭の注記に従い現行のシステム仕様書.mdを優先する。
 
 2026-11-15改訂：山行データの正本をExcelとする方針、およびExcel→JSONの変換範囲を反映。
 
@@ -47,9 +49,9 @@ STrecords.json	ショウタン 山行データ
 
 山行データの新規追加は records_master.xlsx に対して行う。今回の運用範囲に既存記録の訂正・更新は含めない。records_master.json と Markdown は Excel 正本から作成する派生データであり、正本として直接編集しない。
 
-Excel→JSON 変換は `excel_to_json.py` で行う。既定の出力先は `data/records_master.generated.json` であり、既存の `records_master.json` は自動で上書きしない。生成結果の確認・本番JSONへの反映およびGitHubへの公開は手動で行う。JSON→Markdown の生成スクリプトは現在のリポジトリ内では確認できていない。
+Excel→JSON 変換は `excel_to_json.py` で行う。既定の出力先は `data/records_master.generated.json` であり、既存の `records_master.json` は自動で上書きしない。生成結果の確認・本番JSONへの反映およびGitHubへの公開は手動で行う。JSONから記事候補を作る処理は `scripts/record_workflow/generate_posts.py` として実装済みである。候補は `_posts/` へ直接書かず、既定では `work/generated_posts/` に出力し、内容確認後に手動で公開記事へ加える。`validate_posts.py` でJSON・既存記事・候補記事のIDと日付を照合する。
 
-## Markdown生成
+## Markdown候補生成
 
 Markdown化の対象は records_master.json のみとする。
 
@@ -179,8 +181,11 @@ records_master.xlsx（正本）
 records_master.json（派生データ）
         │
         ▼
- Markdown生成
+ Markdown候補生成
         │
+        ▼
+ work/generated_posts
+        │ 確認後に手動で追加
         ▼
      _posts
         │
@@ -193,7 +198,7 @@ records_master.json（派生データ）
 
 records_master.json を直接検索してはならない。
 
-Excel→JSON 変換は `excel_to_json.py` で実行できる。JSON→Markdown の変換手段は、現在のリポジトリ内では確認できていない。生成物を本番データへ反映する前に内容を確認する。
+Excel→JSON 変換は `excel_to_json.py` で実行できる。JSONからのMarkdown候補生成は `scripts/record_workflow/generate_posts.py`、公開記事とのID・日付照合は `scripts/record_workflow/validate_posts.py` が行う。候補は `work/generated_posts/` に出力され、内容を確認してから `_posts/` へ手動で追加する。
 
 ---
 
@@ -585,7 +590,7 @@ records/index が写真付き一覧ページであるのに対し、logs/index �
 
 ## データ取得
 
-JavaScript により、ユーザーが選択したJSONファイルのみを読み込み、検索対象データを生成する。
+JavaScript により3つのJSONファイルをすべて読み込み、検索用データを生成する。データ元のチェックボックスは読み込むファイルを選ぶのではなく、検索結果に含めるデータ元を選ぶ。
 
 検索対象として選択できるJSONファイルは以下とする。
 
@@ -615,7 +620,7 @@ Markdownファイルや `site.posts` を経由してはならない。
 
 選択されたデータソースのみを検索対象とする。
 
-データソースが1件も選択されていない場合は検索を実行しない。
+すべてのチェックを外して検索した場合は結果が0件となる。
 
 ---
 
@@ -840,13 +845,13 @@ logs/index は、複数の山行データを横断的に検索するためのペ
 
 records/index と役割を明確に分離し、全文検索およびキーワード検索は logs/index が担当する。
 
-# Markdown生成
+# Markdown候補生成
 
 ## 目的
 
 Excel 正本から作成した `records_master.json` のデータを基に、Jekyll 用 Markdown ファイルを生成する。
 
-生成処理の自動化スクリプトは現在のリポジトリ内では確認できていない。
+生成処理は `scripts/record_workflow/generate_posts.py` に実装されている。既定では未掲載記録だけを `work/generated_posts/` に候補出力し、既存投稿は変更しない。候補の網羅性・ファイル名日付の照合には `scripts/record_workflow/validate_posts.py` を使用する。
 
 生成された Markdown は `site.posts` のデータソースとなり、records系ページで利用する。
 
@@ -858,11 +863,13 @@ Excel 正本から作成した `records_master.json` のデータを基に、Jek
 
 ---
 
-## 出力先
+## 候補の出力先
 
 ```text
-_posts/
+work/generated_posts/
 ```
+
+候補を確認してから `_posts/` に追加する。生成スクリプトは `_posts/` の既存記事を直接変更しない。
 
 ---
 
@@ -896,7 +903,7 @@ https://www.yamareco.com/modules/yamareco/detail-1234567.html
 
 Front Matter には `records_master.json` の各項目を出力する。
 
-データ項目の詳細は **DATA_SPEC.md** に従う。
+データ項目の詳細は[データ作成仕様書.md](./データ作成仕様書.md)に従う。
 
 ---
 
@@ -915,11 +922,9 @@ Markdown本文（`{{ content }}`）は主コンテンツとして利用しない
 ### 用途
 
 * Markdown生成元データ
-* records/index の表示データ
-* record.html の表示データ
 * logs/index の検索対象
 
-`records_master.json` は `records_master.xlsx` から作成する派生データであり、サイトの検索および Markdown 生成に利用する。山行データの正本は `records_master.xlsx` とする。
+`records_master.json` は `records_master.xlsx` から作成する派生データであり、Markdown候補の生成とlogs/indexの横断検索に利用する。records系ページはJSONを直接読まず、確認後に `_posts/` へ追加された記事を `site.posts` 経由で表示する。山行データの正本は `records_master.xlsx` とする。
 
 ---
 
@@ -1059,7 +1064,7 @@ V5アーキテクチャの範囲内で実装を行う。
 
 以上3つのJSONを直接検索する。
 
-### Markdown生成
+### Markdown候補生成
 
 `records_master.xlsx` を正本とし、そこから作成した `records_master.json` のみを Markdown 化する。
 
