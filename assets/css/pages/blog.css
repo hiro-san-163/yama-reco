@@ -33,6 +33,70 @@
 
 }
 
+/* ▼ 個別記事を共通コンテナ内の白いカードとして表示 */
+.post-page {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background: var(--color-surface-strong);
+}
+
+.post-header {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.post-title {
+  margin: 0 0 0.75rem;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  color: var(--color-text-light);
+  font-size: 0.9rem;
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-tags .tag {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-filter-bg);
+  color: var(--color-primary);
+}
+
+.post-content {
+  line-height: 1.8;
+}
+
+.post-content h2 {
+  margin: 2.5rem 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--color-border);
+  color: var(--color-heading);
+}
+
+.post-content h3 {
+  margin: 1.75rem 0 0.75rem;
+  color: var(--color-heading);
+}
+
+.post-content p,
+.post-content li {
+  line-height: 1.8;
+}
+
 /* ▼ 記事カードへのリンク表示 */
 .blog-card-link {
   display: block;
@@ -56,6 +120,23 @@
   font-weight: 600;
 }
 
+/* ▼ 記事下部のブログ一覧への戻りリンク */
+.post-navigation {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.post-back-link {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.post-back-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
 /* ▼ 記事本文内の画像とキャプション */
 .post-content figure {
   margin: 2rem 0;
@@ -66,8 +147,8 @@
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 0 auto;
-  border-radius: .5rem;
+  margin: 1.5rem auto;
+  border-radius: var(--radius-md);
 }
 
 .post-content figcaption {
@@ -75,4 +156,28 @@
   color: var(--color-text-light);
   font-size: .9rem;
   font-style: italic;
+}
+
+@media (max-width: 768px) {
+
+  .post-page {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
+  }
+
+  .post-title {
+    font-size: 1.5rem;
+  }
+
+  .post-content h2 {
+    margin-top: 2rem;
+    font-size: 1.25rem;
+  }
+
+  .post-content h3 {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+  }
+
 }

@@ -3,8 +3,8 @@ layout: default
 ---
 {% comment %} ■ ファイルの概要（ブログ記事のタイトル、投稿日、タグ、本文を配置するレイアウト） {% endcomment %}
 
-<!-- ▼ ブログ記事全体のエリア -->
-<article class="post">
+<!-- ▼ 共通コンテナと白背景カードを使ったブログ記事全体のエリア -->
+<article class="container post-page card">
 
   <!-- ▼ 記事タイトルと公開情報のエリア -->
   <header class="post-header">
@@ -21,6 +21,7 @@ layout: default
 
       {% comment %} ▼ タグがある場合に記事タグの一覧を表示する処理 {% endcomment %}
       {% if page.tags %}
+      <span class="post-category-label">カテゴリ:</span>
       <ul class="post-tags">
         {% comment %} ▼ 記事に付いたタグを順番に表示する処理 {% endcomment %}
         {% for tag in page.tags %}
@@ -41,6 +42,13 @@ layout: default
     {{ content }}
 
   </section>
+
+  <!-- ▼ ブログ一覧へ戻るリンク -->
+  <nav class="post-navigation" aria-label="記事ナビゲーション">
+    <a class="post-back-link" href="{{ '/blog/' | relative_url }}">
+      ← ブログ一覧へ戻る
+    </a>
+  </nav>
 
 </article>
 

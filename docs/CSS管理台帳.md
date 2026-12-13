@@ -109,7 +109,7 @@ CSSの同一セレクタは後から読み込まれた宣言が優先される�
 | 17 | [`pages/record.css`](../assets/css/pages/record.css) | Pages / Record detail | `.record-page`、`.record-header` / `.record-title`、`.record-overview`、`.record-main-column` / `.record-main-image`、`.record-info` / `.record-meta`、`.record-section`、`.record-summary`、`.record-expand-button`、`.course-note`、`.gallery-*`、`.record-external-actions`、`.record-navigation`。641px以上の二列、769px以上の詳細配置、768px以下の単列・文字・ボタン調整を定義します。 |
 | 18 | [`pages/logs-index.css`](../assets/css/pages/logs-index.css) | Pages / Logs | `.logs-page`、`.logs-filter*`、`.logs-count`、`.logs-list`、`.log-card*`、`.logs-condition-*`、`.logs-page.is-search-active ...`。769px以上のform配置、1024px以上の広画面配置、768px以下の検索フォームgrid・検索後表示を定義します。背景・枠線のtokenは現在 `var(--color-...)` 形式で参照します。 |
 | 19 | [`pages/about.css`](../assets/css/pages/about.css) | Pages / About | `.about-page`、`.about-page section`、`.about-page h2`、`.about-page p`、`.about-section-card`。768px以下の余白・本文、769px以上の説明カード外観。 |
-| 20 | [`pages/blog.css`](../assets/css/pages/blog.css) | Pages / Blog | `.blog-page`、`.post-list`、`.blog-card-link` のhover/focus、`.blog-card-read-more`、`.post-content figure` / `img` / `figcaption`。 |
+| 20 | [`pages/blog.css`](../assets/css/pages/blog.css) | Pages / Blog | `.blog-page`、`.post-page` の1200px共通コンテナ内記事カード、`.post-header` / `.post-meta` / `.post-tags`、本文の見出し・行間・画像、`.post-navigation` / `.post-back-link`、`.post-list`、`.blog-card-link` のhover/focus、`.blog-card-read-more`。768px以下の記事余白・文字サイズも定義します。 |
 | 21 | [`pages/others.css`](../assets/css/pages/others.css) | Pages / Others | `.other-page`、`.other-nav`、`.other-section`、`.section-intro`、`.link-group`、`.link-list`、`.link-card`、`.link-title` / `.link-desc`、`.coming-soon`。モバイルのページ内ナビ・リンク文字・section余白も定義します。 |
 | 22 | [`pages/error.css`](../assets/css/pages/error.css) | Pages / Error | `.error-page`、`.error-content`、見出し・段落、`.error-links`。768px以下で余白、404見出し、リンク配置を調整します。 |
 
@@ -154,5 +154,6 @@ CSSの同一セレクタは後から読み込まれた宣言が優先される�
 * CSS-R4-018は、HOMEとRecordsの記録カード文字階層を共有する変更です。
 * CSS-R4-019は、HOME・Records・Logs・About・Blog・OthersのPC共通カード文字階層と役割クラスです。
 * CSS-R4-020は、個別山行記録の情報ブロックを共通カード面・文字役割へ合わせる変更です。
+* ブログ記事詳細は `.post-page` を共通 `.container` 内の白いカードとし、タイトル・メタ情報・本文・ブログ一覧への戻りリンクと、本文の読みやすさ・画像表示を `pages/blog.css` で管理します。
 
 詳細な管理番号は履歴資料に残っていますが、現行の作業判断・selector所在・現在状態は本台帳とCSSソースを基準にしてください。
