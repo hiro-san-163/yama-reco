@@ -30,12 +30,12 @@
   --color-bg: #ffffff;
   --color-bg-alt: #f7f8f7;
   --color-background: var(--color-bg);
-  --color-surface: rgba(255,255,255,0.94);
+  --color-surface: rgba(255,255,255,0.85);
   --color-surface-hover: rgba(20,75,51,0.08);
-  --color-surface-strong: rgba(255,255,255,0.98);
+  --color-surface-strong: rgba(255,255,255,0.85);
   --color-panel-bg: rgba(247,248,247,0.88);
   --color-filter-bg: #f0f5df;
-  --color-condition-bg: rgba(255,255,255,0.84);
+  --color-condition-bg: rgba(255,255,255,0.85);
   --color-overlay: rgba(0,0,0,0.35);
 
   /* ▼ 枠線の色 */
@@ -48,7 +48,7 @@
   /* ▼ カードやメニューの色と影 */
   /* Card */
 
-  --color-card: rgba(252,250,245,0.92);
+  --color-card: rgba(255,255,255,0.85);
   --shadow-card: 0 8px 24px rgba(0,0,0,.10);
   --shadow-menu: 0 12px 36px rgba(0,0,0,.18);
 

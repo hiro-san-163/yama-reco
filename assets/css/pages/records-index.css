@@ -133,6 +133,8 @@
   background: var(--color-condition-bg);
   color: var(--color-text-light);
   overflow-wrap: anywhere;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 
 }
 
