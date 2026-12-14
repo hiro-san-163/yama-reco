@@ -5,7 +5,7 @@
 ====================================== -->
 
 <!-- ▼ 共通ヘッダー全体のエリア -->
-<header class="site-header">
+<header class="site-header{% if page.url == '/' %} has-site-counter{% endif %}">
 
   <div class="header-inner">
 
@@ -37,6 +37,14 @@
     <nav
       class="site-nav"
       aria-label="グローバルナビゲーション">
+
+      {% if page.url == '/' %}
+      <!-- ▼ トップページだけにサイト全体の総アクセス数を表示する領域 -->
+      <div
+        class="site-counter">
+        総アクセス: <span id="site-total-views">-</span>
+      </div>
+      {% endif %}
 
       <!-- ▼ スマートフォン用のメニュー開閉ボタン -->
       <button

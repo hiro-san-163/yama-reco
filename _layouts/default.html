@@ -79,6 +79,12 @@
     <script src="{{ '/assets/js/home-images.js' | relative_url }}"></script>
   {% endif %}
   <script src="{{ '/assets/js/record-detail.js' | relative_url }}"></script>
+  {% if page.url == "/" %}
+    <script src="{{ '/assets/js/site-counter.js' | relative_url }}"></script>
+  {% endif %}
+
+  {% comment %} ▼ localhostはGoatCounter標準の自動除外を使うため、除外設定を上書きしない処理 {% endcomment %}
+  <script data-goatcounter="https://hiro-san.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
 </body>
 

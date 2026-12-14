@@ -116,6 +116,41 @@
 
 }
 
+/* ▼ トップページの総アクセス数をナビゲーション右上に表示するスタイル */
+/* ======================================
+   Site Counter
+====================================== */
+
+.site-nav {
+
+  flex-direction: column;
+
+}
+
+.site-counter {
+
+  align-self: flex-end;
+
+  padding: 0.2rem 0.55rem;
+
+  border: 1px solid var(--color-menu-border);
+  border-radius: 9999px;
+
+  background: var(--color-filter-bg);
+  color: var(--color-primary);
+
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+
+}
+
+.site-counter span {
+
+  font-variant-numeric: tabular-nums;
+
+}
+
 /* ▼ スマートフォンでヘッダーの高さとロゴを調整するスタイル */
 /* ======================================
    Responsive
@@ -125,9 +160,9 @@
 
   .header-inner {
 
-    padding: 0.75rem;
+    padding: 0.25rem 0.75rem;
 
-    min-height: 64px;
+    min-height: 76px;
 
   }
 
@@ -149,6 +184,46 @@
     font-size: 1.15rem;
 
     transform: translateY(2px);
+
+  }
+
+  .site-counter {
+
+    padding: 0.18rem 0.45rem;
+
+    font-size: 0.7rem;
+
+  }
+
+}
+
+/* ▼ 狭いスマートフォンではロゴと操作部を別段にし、桁数が増えても重ならないようにするスタイル */
+@media (max-width: 380px) {
+
+  .site-header.has-site-counter .header-inner {
+
+    flex-wrap: wrap;
+
+  }
+
+  .site-header.has-site-counter .site-brand,
+  .site-header.has-site-counter .site-nav {
+
+    flex: 1 1 100%;
+
+  }
+
+  .site-header.has-site-counter .site-nav {
+
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 0.4rem;
+
+  }
+
+  .site-header.has-site-counter .site-counter {
+
+    align-self: center;
 
   }
 

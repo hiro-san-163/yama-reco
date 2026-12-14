@@ -260,7 +260,7 @@
 
     position: fixed;
 
-    top: calc(64px + 0.5rem);
+    top: calc(76px + 0.5rem);
     right: 0.75rem;
 
     display: flex;
@@ -393,6 +393,17 @@
     visibility: visible;
 
     pointer-events: auto;
+
+  }
+
+}
+
+/* ▼ 狭いスマートフォンでは2段ヘッダーに合わせてメニュー位置を下げるスタイル */
+@media (max-width: 380px) {
+
+  .nav-menu {
+
+    top: calc(96px + 0.5rem);
 
   }
 
