@@ -120,21 +120,6 @@
 
 }
 
-.coming-soon {
-
-  padding: 1.5rem;
-
-  background: var(--color-card);
-
-  border-radius: var(--radius-md);
-
-  box-shadow: var(--shadow-card);
-
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-
-}
-
 /* ▼ スマートフォン表示のナビゲーションと紹介文 */
 @media (max-width: 768px) {
 
@@ -153,14 +138,6 @@
 
   .link-desc {
     line-height: 1.8;
-  }
-
-  .coming-soon p {
-    margin-bottom: 0.75rem;
-  }
-
-  .coming-soon p:last-child {
-    margin-bottom: 0;
   }
 
   .other-nav {

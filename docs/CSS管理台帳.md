@@ -110,7 +110,7 @@ CSSの同一セレクタは後から読み込まれた宣言が優先される�
 | 18 | [`pages/logs-index.css`](../assets/css/pages/logs-index.css) | Pages / Logs | `.logs-page`、`.logs-filter*`、`.logs-count`、`.logs-list`、`.log-card*`、`.logs-condition-*`、`.logs-page.is-search-active ...`。ログカードと検索条件表示に85%白背景・4pxぼかしを使用します。769px以上のform配置、1024px以上の広画面配置、768px以下の検索フォームgrid・検索後表示を定義します。背景・枠線のtokenは現在 `var(--color-...)` 形式で参照します。 |
 | 19 | [`pages/about.css`](../assets/css/pages/about.css) | Pages / About | `.about-page`、`.about-page section`、`.about-page h2`、`.about-page p`、`.about-section-card`。768px以下の余白・本文、769px以上の85%白背景・4pxぼかし付き説明カード外観。 |
 | 20 | [`pages/blog.css`](../assets/css/pages/blog.css) | Pages / Blog | `.blog-page`、`.post-page` の1200px共通コンテナ内記事カード、`.post-header` / `.post-meta` / `.post-tags`、本文の見出し・行間・画像。769px以上は画像を最大幅420px、`.post-image-grid` 内を最大2列で表示し、768px以下は1列中央寄せ。画像キャプション・間隔、`.post-navigation` / `.post-back-link`、`.post-list`、`.blog-card-link` のhover/focus、`.blog-card-read-more` も管理します。 |
-| 21 | [`pages/others.css`](../assets/css/pages/others.css) | Pages / Others | `.other-page`、`.other-nav`、`.other-section`、`.section-intro`、`.link-group`、`.link-list`、`.link-card`、`.link-title` / `.link-desc`、`.coming-soon`。カード・ナビ面は85%白背景と4pxぼかしを使用します。モバイルのページ内ナビ・リンク文字・section余白も定義します。 |
+| 21 | [`pages/others.css`](../assets/css/pages/others.css) | Pages / Others | `.other-page`、`.other-nav`、`.other-section`、`.section-intro`、`.link-group`、`.link-list`、`.link-card`、`.link-title` / `.link-desc`。カード・ナビ面は85%白背景と4pxぼかしを使用します。モバイルのページ内ナビ・リンク文字・section余白も定義します。 |
 | 22 | [`pages/error.css`](../assets/css/pages/error.css) | Pages / Error | `.error-page`、`.error-content`、見出し・段落、`.error-links`。768px以下で余白、404見出し、リンク配置を調整します。 |
 
 ### 22ファイルの読み方に関する注意
