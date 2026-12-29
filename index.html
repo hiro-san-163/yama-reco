@@ -11,7 +11,7 @@ title: HOME
        SITE CONCEPT
   ======================================= -->
 
-  <!-- ▼ サイトの紹介エリア -->
+  <!-- ▼ サイトの紹介エリア（トップページのメインビジュアル） -->
   <section class="home-concept">
 
     <div class="concept-card">
@@ -28,6 +28,40 @@ title: HOME
 
   </section>
 
+  <!-- ▼ 閲覧日と同じ頃の過去の山行記録を表示するエリア -->
+  <section
+    class="seasonal-memory"
+    id="seasonalMemory"
+    data-records-url="{{ '/data/records_master.json' | relative_url }}"
+    data-post-base-url="{{ site.baseurl }}"
+    hidden>
+
+    <h2 class="seasonal-memory-heading" id="seasonalMemoryHeading">
+      季節の記憶 ― <span data-years-ago></span>年前のこの頃
+    </h2>
+
+    <p class="seasonal-memory-status" id="seasonalMemoryStatus" role="status"></p>
+
+    <article class="card seasonal-memory-card" id="seasonalMemoryCard" hidden>
+
+      <div class="seasonal-memory-image">
+        <img id="seasonalMemoryImage" alt="">
+      </div>
+
+      <div class="seasonal-memory-content">
+
+        <p class="seasonal-memory-date" id="seasonalMemoryDate"></p>
+        <h3 class="seasonal-memory-title" id="seasonalMemoryTitle"></h3>
+        <p class="seasonal-memory-area" id="seasonalMemoryArea"></p>
+        <p class="seasonal-memory-summary" id="seasonalMemorySummary"></p>
+        <a class="seasonal-memory-link" id="seasonalMemoryLink">記録を読む →</a>
+
+      </div>
+
+    </article>
+
+  </section>
+
   <!-- ======================================
        RECENT RECORDS
   ======================================= -->
@@ -37,15 +71,7 @@ title: HOME
 
     <div class="section-header">
 
-      <h2>新着山行</h2>
-
-      <a
-        href="{{ '/records/' | relative_url }}"
-        class="button home-records-link">
-
-        一覧を見る
-
-      </a>
+      <h2>最近の山行記録</h2>
 
     </div>
 
@@ -54,8 +80,8 @@ title: HOME
       {% comment %} ▼ 山行記録タグが付いた記事だけを一覧対象にする処理 {% endcomment %}
       {% assign records = site.posts | where_exp: "post", "post.tags contains '山行記録'" %}
 
-      {% comment %} ▼ 対象記事のうち新しいものから6件を表示する処理 {% endcomment %}
-      {% for post in records limit:6 %}
+      {% comment %} ▼ 対象記事のうち新しいものから3件を表示する処理 {% endcomment %}
+      {% for post in records limit:3 %}
 
       <article class="home-record-card">
 
@@ -129,6 +155,14 @@ title: HOME
 
       {% endfor %}
 
+    </div>
+
+    <div class="home-records-more">
+      <a
+        href="{{ '/records/' | relative_url }}"
+        class="home-records-link">
+        すべての山行記録を見る →
+      </a>
     </div>
 
   </section>
