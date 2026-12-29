@@ -98,14 +98,35 @@ document.addEventListener('DOMContentLoaded', async () => {
     const summary = typeof record.sm2 === 'string' && record.sm2.trim()
       ? record.sm2
       : record.summary;
+    const durationLabels = {
+      1: '日帰り',
+      2: '1泊2日',
+      3: '2泊3日',
+      4: '3泊4日',
+      5: '4泊5日',
+      6: '5泊6日'
+    };
+    const metaItems = [
+      `${year}年${month}月${day}日（${yearsAgo}年前）`
+    ];
+    if (record.duration) {
+      metaItems.push(durationLabels[record.duration] || record.duration);
+    }
+    if (record.area) metaItems.push(record.area);
+    if (record.genre) metaItems.push(record.genre);
 
     document.querySelector('[data-years-ago]').textContent = String(yearsAgo);
-    document.getElementById('seasonalMemoryDate').textContent =
-      `${year}年${month}月${day}日（${yearsAgo}年前）`;
     document.getElementById('seasonalMemoryTitle').textContent = record.title || '';
-    document.getElementById('seasonalMemoryArea').textContent = record.area || '';
     document.getElementById('seasonalMemorySummary').textContent = summary.replace(/\s+/g, ' ').trim();
     document.getElementById('seasonalMemoryLink').href = postUrl;
+
+    const meta = document.getElementById('seasonalMemoryMeta');
+    meta.replaceChildren();
+    metaItems.forEach((value, index) => {
+      const item = document.createElement('span');
+      item.textContent = `${index ? '｜ ' : ''}${value}`;
+      meta.appendChild(item);
+    });
 
     image.src = record.tm;
     image.alt = record.title || '山行の写真';

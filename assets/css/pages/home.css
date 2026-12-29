@@ -17,8 +17,8 @@
 }
 
 .home-records-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
 }
 
@@ -61,7 +61,7 @@
   margin: 0 auto 2.5rem;
 }
 
-/* ▼ 過去の記憶を白い透過カードで横長に表示 */
+/* ▼ 過去の記憶カードを最近の記録カードと同じレイアウトにする */
 .seasonal-memory {
   max-width: 1200px;
   margin: 0 auto 2.5rem;
@@ -77,79 +77,13 @@
   color: var(--color-text-light);
 }
 
-.seasonal-memory-card {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: stretch;
-}
-
 .seasonal-memory-card[hidden] {
   display: none;
 }
 
-.seasonal-memory-image {
-  min-height: 100%;
-  overflow: hidden;
-  background: var(--color-card);
-}
-
-.seasonal-memory-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 240px;
-  object-fit: cover;
-}
-
-.seasonal-memory-content {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 1.25rem 1.5rem;
-}
-
-.seasonal-memory-date,
-.seasonal-memory-area,
-.seasonal-memory-summary,
-.seasonal-memory-title {
-  margin: 0;
-}
-
-.seasonal-memory-date,
-.seasonal-memory-area {
-  color: var(--color-text-light);
-  font-size: var(--card-meta-size);
-}
-
-.seasonal-memory-title {
-  color: var(--color-text);
-  font-size: var(--card-title-size);
-  line-height: var(--card-title-line-height);
-  font-weight: var(--card-title-weight);
-}
-
-.seasonal-memory-summary {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--color-text);
-  font-size: var(--card-text-size);
-  line-height: var(--card-text-line-height);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.seasonal-memory-link {
-  align-self: flex-start;
+.seasonal-memory-read-more {
   color: var(--color-primary);
   font-weight: 600;
-  text-decoration: none;
-}
-
-.seasonal-memory-link:hover,
-.seasonal-memory-link:focus-visible {
-  text-decoration: underline;
 }
 
 .concept-card {
@@ -186,26 +120,6 @@
     gap: var(--density-list-gap-pc);
   }
 
-  .home-records-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-record-card > a {
-    flex-direction: column;
-  }
-
-  .home-record-card .home-record-image {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: none;
-    aspect-ratio: 16 / 10;
-  }
-
-  .home-record-card .home-record-image img {
-    height: 100%;
-    object-fit: cover;
-  }
-
   .home-concept {
     margin-bottom: 2rem;
   }
@@ -238,22 +152,6 @@
 
   .seasonal-memory {
     margin-bottom: 2rem;
-  }
-
-  .seasonal-memory-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .seasonal-memory-image {
-    aspect-ratio: 16 / 9;
-  }
-
-  .seasonal-memory-image img {
-    min-height: 0;
-  }
-
-  .seasonal-memory-content {
-    padding: 0.9rem 1rem 1rem;
   }
 
   .home-record-card .home-record-image {
