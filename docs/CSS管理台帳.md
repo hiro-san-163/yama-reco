@@ -91,7 +91,7 @@ CSSの同一セレクタは後から読み込まれた宣言が優先される�
 | No. | ファイル | レイヤー | 役割・主要セレクタ |
 |---:|---|---|---|
 | 1 | [`style.css`](../assets/css/style.css) | Entry point | CSSの唯一の読み込み入口。次の21ファイルをBase → Layout → Components → Pages順にimportします。ページ別のスタイル本文は置きません。 |
-| 2 | [`base/variables.css`](../assets/css/base/variables.css) | Base | `:root` に色（`--color-*`）、surface・border、shadow、card文字token（`--card-*`）、PC情報密度token（`--density-*`）、container幅、radius、transitionを定義します。共通surfaceとカード面は白の85%不透明度（`rgba(255,255,255,0.85)`）に統一し、背景写真がうっすら見える設定です。 |
+| 2 | [`base/variables.css`](../assets/css/base/variables.css) | Base | `:root` に色（`--color-*`）、surface・border、shadow、card文字token（`--card-*`）、PC情報密度token（`--density-*`）、container幅、radius、transitionを定義します。共通surfaceとカード面は白の85%不透明度、山行記録カードは専用tokenで72%不透明度に設定します。 |
 | 3 | [`base/reset.css`](../assets/css/base/reset.css) | Base | `*` / `*::before` / `*::after` のbox sizing、`html` smooth scroll、`body` の文字・背景画像、PC行間、`img`、`a`、リスト・table・form要素の基礎、`body.nav-open` の背景スクロール停止。 |
 | 4 | [`base/typography.css`](../assets/css/base/typography.css) | Base | `h1`〜`h6` の色・行間・サイズ、`p` の余白、`small` の補助文字色。768px以下の見出しサイズ変更は `layout/responsive.css`。 |
 | 5 | [`layout/common.css`](../assets/css/layout/common.css) | Layout | `.container`、`.site-main`、`.page-header`、`.page-description`、`.section`、`.text-center`、`.text-right`。PCではpage headerとsection余白にdensity tokenを使います。 |
@@ -100,7 +100,7 @@ CSSの同一セレクタは後から読み込まれた宣言が優先される�
 | 8 | [`layout/footer.css`](../assets/css/layout/footer.css) | Layout | `.site-footer`、`.footer-inner`、`.footer-nav`、`.footer-top`、`.footer-copyright`、`.footer-nav-mobile` の基本外観。desktop/mobileの表示切替は `responsive.css`。 |
 | 9 | [`layout/responsive.css`](../assets/css/layout/responsive.css) | Layout / Responsive | 768px以下の`h1`〜`h3`、`.section`、`.container`、`.footer-nav-desktop` / `.footer-nav-mobile`の切替。共通規則を置く現行ファイルです。 |
 | 10 | [`components/button.css`](../assets/css/components/button.css) | Components | `.button` / `.btn` の基本ボタンとhover、`.button-outline` / `.btn-outline` の枠線ボタンとhover。 |
-| 11 | [`components/card.css`](../assets/css/components/card.css) | Components | `.card`、`.card-body`、`.card-title` / `.card-meta` / `.card-summary`。共通カードと記録カードは85%白背景と4pxの背景ぼかしを使用します。PC共通役割クラス `.card-content-standard`、`.card-title-standard`、`.card-meta-standard`、`.card-text-standard`、`.card-source-label`。記録カードの `.home-record-card` / `.record-card`、画像・本文・title/meta/summary、hover/focus、HOME概要3行clamp、768px以下の縦積み表示。 |
+| 11 | [`components/card.css`](../assets/css/components/card.css) | Components | `.card`、`.card-body`、`.card-title` / `.card-meta` / `.card-summary`。共通カードは85%白背景と4px、山行記録カードは72%白背景と6pxの背景ぼかしを使用します。PC共通役割クラス `.card-content-standard`、`.card-title-standard`、`.card-meta-standard`、`.card-text-standard`、`.card-source-label`。記録カードの `.home-record-card` / `.record-card`、画像・本文・title/meta/summary、hover/focus、HOME概要3行clamp、768px以下の縦積み表示。 |
 | 12 | [`components/form.css`](../assets/css/components/form.css) | Components | `.form-group`、`label`、text/search/number/date input、`select`、`textarea`、focus状態、`.checkbox-group` とそのlabel。 |
 | 13 | [`components/pagination.css`](../assets/css/components/pagination.css) | Components | `.pagination`、`.pagination-btn`、hover、`.active`、disabled、`:focus-visible`、`.pagination-dots`。768px以下では間隔・ボタン・dotsを小さくします。 |
 | 14 | [`pages/home.css`](../assets/css/pages/home.css) | Pages | `.home-page`、`.home-recent`内のsection header・控えめな一覧導線、HOMEの`.home-records-list`（PC・モバイルとも縦並び）、`.records-list`、HOME概要4行clamp、`.home-concept`、季節の記憶`.seasonal-memory*`と最近の記録カードの共通レイアウト、`.concept-card`、`.concept-title`、`.concept-text`。最近の記録カード画像はモバイル16:9、画像調整用の`.is-square`はモバイルで維持。`.home-records-section` は現行HOME HTMLにありません。 |
@@ -155,7 +155,7 @@ CSSの同一セレクタは後から読み込まれた宣言が優先される�
 * CSS-R4-019は、HOME・Records・Logs・About・Blog・OthersのPC共通カード文字階層と役割クラスです。
 * CSS-R4-020は、個別山行記録の情報ブロックを共通カード面・文字役割へ合わせる変更です。
 * ブログ記事詳細は `.post-page` を共通 `.container` 内の白いカードとし、タイトル・メタ情報・本文・ブログ一覧への戻りリンクと、本文の読みやすさ・画像表示を `pages/blog.css` で管理します。
-* 共通のカード背景（`--color-card`、`--color-surface`、`--color-surface-strong`、`--color-condition-bg`）は白の85%不透明度に揃え、カード・条件表示などの面に `backdrop-filter: blur(4px)` を適用します。検索入力欄の白背景は入力文字の可読性を保つため不透明のままです。
+* 共通のカード背景（`--color-card`、`--color-surface`、`--color-surface-strong`、`--color-condition-bg`）は白の85%不透明度に揃え、通常のカード・条件表示などの面に `backdrop-filter: blur(4px)` を適用します。山行記録カードは `--color-record-card` の72%白背景と6pxぼかしで背後の写真を見せつつ、文字の可読性を保ちます。検索入力欄の白背景は入力文字の可読性を保つため不透明のままです。
 * CSS-R4-021は、ブログ記事のPC画像を最大420px・専用ブロックを2列に制限し、モバイルでは1列表示にした変更です。共通の白いカード背景を85%透過と4pxぼかしに統一し、本台帳へ反映しました。
 
 詳細な管理番号は履歴資料に残っていますが、現行の作業判断・selector所在・現在状態は本台帳とCSSソースを基準にしてください。
