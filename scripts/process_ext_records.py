@@ -1,14 +1,14 @@
 """
 ■ ファイルの概要
-このスクリプトは、外部メンバーの山行記録Excelを読み込み、既存の記録と重複しない
-行だけをメンバー別の正本ExcelとJSONに追加します。
-入力は--inputで指定する作業用Excelと--memberのメンバー識別子です。
-出力先は設定済みのdataフォルダー内にあるメンバー別正本ExcelとJSONで、
-既存Excelがある場合は更新前にバックアップを作成します。
+このスクリプトは、他者の山行記録CSVを既存のメンバー別JSONへ差分統合します。
+従来のExcel入力にも対応し、CSV入力ではメンバー別正本Excelを作成しません。
+入出力・設定マニフェスト・バックアップはdataフォルダーにまとめます。
 """
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import math
 import re
@@ -28,15 +28,23 @@ DATA_DIR = ROOT / "data"
 MEMBERS_CONFIG = {
     "sb": {
         "display_name": "silverboy",
+        "input_pattern": "SBrecords*.csv",
+        "json_filename": "SBrecords.json",
+        "badge_bg_color": "rgba(30, 100, 180, 0.14)",
+        "badge_text_color": "#1e5ab0",
         "master": DATA_DIR / "SB_records.xlsx",
-        "json": DATA_DIR / "SBrecords.json",
     },
     "st": {
         "display_name": "ショウタン",
+        "input_pattern": "STrecords*.csv",
+        "json_filename": "STrecords.json",
+        "badge_bg_color": "rgba(140, 90, 40, 0.16)",
+        "badge_text_color": "#8b4b1a",
         "master": DATA_DIR / "ST_records.xlsx",
-        "json": DATA_DIR / "STrecords.json",
     },
 }
+
+MEMBERS_MANIFEST = DATA_DIR / "external_members.json"
 
 JSON_FIELDS = (
     "date_s",
@@ -61,6 +69,9 @@ SOURCE_ALIASES = {
     "感想": "summary",
     "記録ページのURL": "yamareco_url",
     "URL": "yamareco_url",
+    "コース状況およびその他の情報": "course_note_source",
+    "コース状況及びその他情報": "course_note_source",
+    "コース状況およびその他情報": "course_note_source",
 }
 
 RECORD_ID_RE = re.compile(r"detail-(\d+)\.html", re.IGNORECASE)
@@ -70,6 +81,7 @@ JAPANESE_DATE_RE = re.compile(
     r"(?:(?P<month>\d{1,2})\s*月\s*)?"
     r"(?P<day>\d{1,2})\s*日?$"
 )
+DATE_ANNOTATION_RE = re.compile(r"[（(][^）)]*[）)]$")
 
 
 # ▼ 入力データや処理内容のエラーを表す例外
@@ -117,6 +129,7 @@ def parse_date_part(value: Any, default_year: int | None = None, default_month: 
 
     text = clean_trimmed(value)
     text = re.sub(r"[（(]日帰り[）)]$", "", text).strip()
+    text = DATE_ANNOTATION_RE.sub("", text).strip()
     text = text.replace("/", "-").replace(".", "-")
     iso_match = re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", text)
     if iso_match:
@@ -310,6 +323,86 @@ def read_source_workbook(path: Path) -> list[dict[str, str]]:
     return records
 
 
+# ▼ ヤマレコCSVを読み込み、既存JSONと同じ項目へ変換
+def read_source_csv(path: Path) -> list[dict[str, str]]:
+    path = path.resolve()
+    if not path.is_file():
+        raise ProcessError(f"Input CSV does not exist: {path}")
+    try:
+        raw_bytes = path.read_bytes()
+    except OSError as error:
+        raise ProcessError(f"Could not read CSV {path}: {error}") from error
+
+    try:
+        text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        try:
+            text = raw_bytes.decode("cp932")
+        except UnicodeDecodeError as error:
+            raise ProcessError(f"CSV encoding is not UTF-8 or CP932: {path}") from error
+
+    reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
+    if reader.fieldnames is None:
+        raise ProcessError(f"The CSV is empty: {path}")
+
+    columns: dict[str, str] = {}
+    for raw_header in reader.fieldnames:
+        if raw_header is None:
+            continue
+        header = raw_header.strip()
+        field = SOURCE_ALIASES.get(header, header if header in JSON_FIELDS else "")
+        if field and field in columns:
+            raise ProcessError(f"Duplicate CSV header for {field!r}: {header!r}")
+        if field:
+            columns[field] = raw_header
+
+    required = {"title", "yamareco_url"}
+    if "date_s_source" not in columns and "date_s" not in columns:
+        required.add("date_s")
+    missing = required - set(columns)
+    if missing:
+        raise ProcessError("Missing required CSV columns: " + ", ".join(sorted(missing)))
+
+    records: list[dict[str, str]] = []
+    for row_number, row in enumerate(reader, start=2):
+        values = {
+            field: row.get(header, "")
+            for field, header in columns.items()
+        }
+        if all(is_nan(value) for value in values.values()):
+            continue
+
+        date_value = values.get("date_s_source", values.get("date_s"))
+        date_s, date_e = parse_schedule(date_value)
+        url = clean_trimmed(values.get("yamareco_url"))
+        match = RECORD_ID_RE.search(url)
+        if match is None:
+            raise ProcessError(
+                f"CSV row {row_number} has no numeric record ID in its Yamareco URL."
+            )
+
+        summary = clean_text(values.get("summary"))
+        records.append(
+            {
+                "date_s": date_s,
+                "date_e": date_e,
+                "duration": calculate_duration(date_s, date_e),
+                "record_id": match.group(1),
+                "title": clean_trimmed(values.get("title")),
+                "area": clean_trimmed(values.get("area")),
+                "genre": clean_trimmed(values.get("genre")),
+                "members": clean_trimmed(values.get("members")),
+                "summary": summary,
+                "sm2": summary,
+                "yamareco_url": url,
+            }
+        )
+
+    if not records:
+        raise ProcessError(f"The CSV contains no records: {path}")
+    return records
+
+
 # ▼ 正本Excelを読み込み、記録データに変換
 def read_master_workbook(path: Path) -> list[dict[str, str]]:
     path = path.resolve()
@@ -428,20 +521,47 @@ def write_json(path: Path, records: list[dict[str, str]]) -> None:
             temporary.unlink()
 
 
-# ▼ 更新前の正本Excelのバックアップを作成
-def create_backup(master_path: Path) -> Path:
+# ▼ 更新前ファイルのタイムスタンプ付きバックアップを作成
+def create_backup(source_path: Path) -> Path:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup_path = master_path.with_name(
-        f"{master_path.stem}.backup_{timestamp}{master_path.suffix}"
+    backup_path = source_path.with_name(
+        f"{source_path.stem}.backup_{timestamp}{source_path.suffix}"
     )
     counter = 1
     while backup_path.exists():
-        backup_path = master_path.with_name(
-            f"{master_path.stem}.backup_{timestamp}_{counter}{master_path.suffix}"
+        backup_path = source_path.with_name(
+            f"{source_path.stem}.backup_{timestamp}_{counter}{source_path.suffix}"
         )
         counter += 1
-    shutil.copy2(master_path, backup_path)
+    shutil.copy2(source_path, backup_path)
     return backup_path
+
+
+# ▼ メンバー設定を検索画面が読み込むJSONへ出力
+def write_members_manifest(path: Path | None = None) -> None:
+    members = [
+        {
+            "id": member_id,
+            "display_name": config["display_name"],
+            "json_filename": config["json_filename"],
+            "badge_bg_color": config["badge_bg_color"],
+            "badge_text_color": config["badge_text_color"],
+        }
+        for member_id, config in MEMBERS_CONFIG.items()
+    ]
+    if path is None:
+        path = MEMBERS_MANIFEST
+    path = path.resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    try:
+        with temporary.open("w", encoding="utf-8", newline="\n") as output_file:
+            json.dump(members, output_file, ensure_ascii=False, indent=2)
+            output_file.write("\n")
+        temporary.replace(path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 # ▼ 記録を日付とIDの新しい順に並べる
@@ -453,15 +573,50 @@ def sort_records(records: list[dict[str, str]]) -> list[dict[str, str]]:
 
 
 # ▼ 指定メンバーの既存データに新しい記録を追加
-def process_member(member: str, input_path: Path) -> tuple[int, int, int, Path, Path]:
+def process_member(
+    member: str,
+    input_path: Path,
+) -> tuple[int, int, int, Path | None, Path]:
     if member not in MEMBERS_CONFIG:
         raise ProcessError(
             f"Unknown member: {member}. Configured: {', '.join(MEMBERS_CONFIG)}"
         )
     config = MEMBERS_CONFIG[member]
-    master_path = Path(config["master"]).resolve()
-    json_path = Path(config["json"]).resolve()
+    master_setting = config.get(
+        "master", DATA_DIR / f"{member.upper()}_records.xlsx"
+    )
+    master_path = Path(master_setting).resolve()
+    json_setting = (
+        config["json"] if "json" in config else DATA_DIR / config["json_filename"]
+    )
+    json_path = Path(json_setting).resolve()
     input_path = input_path.resolve()
+
+    if input_path.suffix.lower() == ".csv":
+        source_records = read_source_csv(input_path)
+        existing_records = (
+            read_json_records(json_path) if json_path.is_file() else []
+        )
+        seen = {record["record_id"] for record in existing_records}
+        new_records: list[dict[str, str]] = []
+        duplicate_count = 0
+        for record in source_records:
+            record_id = record["record_id"]
+            if record_id in seen:
+                duplicate_count += 1
+                continue
+            seen.add(record_id)
+            new_records.append(record)
+
+        merged_records = sort_records(new_records + existing_records)
+        if new_records:
+            if json_path.is_file():
+                create_backup(json_path)
+            write_json(json_path, merged_records)
+        return len(new_records), duplicate_count, len(merged_records), None, json_path
+
+    if input_path.suffix.lower() != ".xlsx":
+        raise ProcessError(f"Unsupported input file type: {input_path.suffix}")
 
     if master_path.is_file():
         master_records = read_master_workbook(master_path)
@@ -488,6 +643,8 @@ def process_member(member: str, input_path: Path) -> tuple[int, int, int, Path, 
     merged_records = sort_records(new_records + master_records)
     if master_path.is_file():
         create_backup(master_path)
+    if json_path.is_file():
+        create_backup(json_path)
     write_master_workbook(master_path, merged_records)
     write_json(json_path, merged_records)
     return len(new_records), duplicate_count, len(merged_records), master_path, json_path
@@ -496,7 +653,7 @@ def process_member(member: str, input_path: Path) -> tuple[int, int, int, Path, 
 # ▼ コマンドライン引数の形式を定義
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Merge external Yamareco Excel records into the master workbook and JSON."
+        description="Merge external Yamareco CSV or Excel records into member JSON."
     )
     parser.add_argument(
         "--member",
@@ -506,11 +663,35 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--input",
-        required=True,
         type=Path,
-        help="Source working Excel file.",
+        help="Source CSV or legacy Excel file in data/. Defaults to the member CSV pattern.",
     )
     return parser
+
+
+# ▼ メンバー設定のCSVパターンから入力ファイルを一意に決定
+def find_input_csv(member: str) -> Path:
+    pattern = MEMBERS_CONFIG[member]["input_pattern"]
+    matches = sorted(DATA_DIR.glob(pattern))
+    if not matches:
+        raise ProcessError(f"No input CSV matches data/{pattern}.")
+    if len(matches) > 1:
+        names = ", ".join(path.name for path in matches)
+        raise ProcessError(
+            f"Multiple input CSV files match data/{pattern}: {names}. "
+            "Specify one with --input."
+        )
+    return matches[0]
+
+
+# ▼ 指定された入出力がdataフォルダー内にあることを確認
+def require_data_path(path: Path) -> Path:
+    resolved = path.resolve()
+    try:
+        resolved.relative_to(DATA_DIR.resolve())
+    except ValueError as error:
+        raise ProcessError(f"Data files must be inside {DATA_DIR}: {resolved}") from error
+    return resolved
 
 
 # ▼ 引数を読み取り、記録の取り込みを実行
@@ -518,16 +699,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        member = args.member.lower()
+        config = MEMBERS_CONFIG[member]
+        input_path = args.input if args.input is not None else find_input_csv(member)
+        input_path = require_data_path(input_path)
+        require_data_path(DATA_DIR / config["json_filename"])
         added, duplicates, total, master_path, json_path = process_member(
-            args.member.lower(), args.input
+            member, input_path
         )
-    except (OSError, ProcessError) as error:
+        write_members_manifest()
+    except (OSError, ProcessError, csv.Error) as error:
         parser.error(str(error))
 
     print(f"新規追加件数: {added}")
     print(f"重複スキップ件数: {duplicates}")
     print(f"更新後総件数: {total}")
-    print(f"正本Excel: {master_path}")
+    if master_path is not None:
+        print(f"正本Excel: {master_path}")
     print(f"本番JSON: {json_path}")
     return 0
 

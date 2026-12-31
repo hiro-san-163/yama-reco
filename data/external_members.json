@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sb",
+    "display_name": "silverboy",
+    "json_filename": "SBrecords.json",
+    "badge_bg_color": "rgba(30, 100, 180, 0.14)",
+    "badge_text_color": "#1e5ab0"
+  },
+  {
+    "id": "st",
+    "display_name": "ショウタン",
+    "json_filename": "STrecords.json",
+    "badge_bg_color": "rgba(140, 90, 40, 0.16)",
+    "badge_text_color": "#8b4b1a"
+  }
+]

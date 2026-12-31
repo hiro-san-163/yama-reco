@@ -2,29 +2,13 @@
 // 山行検索ページ（logs/index.html）で、複数の山行データを読み込み、条件検索・並べ替え・ページ送りを行います。
 // 検索フォーム、検索条件の表示欄、件数・結果一覧、ページ送りを操作します。
 // ▼ 検索対象データの設定
-const DATA_SOURCES = [
-  {
-    id: 'hiro',
-    label: 'hiro-san',
-    fileName: 'records_master.json',
-    bgColor: 'rgba(20, 75, 51, 0.14)',
-    textColor: 'var(--color-primary-dark)'
-  },
-  {
-    id: 'sb',
-    label: 'silverboy',
-    fileName: 'SBrecords.json',
-    bgColor: 'rgba(30, 100, 180, 0.14)',
-    textColor: '#1e5ab0'
-  },
-  {
-    id: 'st',
-    label: 'ショウタン',
-    fileName: 'STrecords.json',
-    bgColor: 'rgba(140, 90, 40, 0.16)',
-    textColor: '#8b4b1a'
-  }
-];
+const PRIMARY_DATA_SOURCE = {
+  id: 'hiro',
+  label: 'hiro-san',
+  fileName: 'records_master.json',
+  bgColor: 'rgba(20, 75, 51, 0.14)',
+  textColor: 'var(--color-primary-dark)'
+};
 
 document.addEventListener('DOMContentLoaded', async () => {
 
@@ -53,32 +37,50 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const pager = new Pagination(10);
   const mobileQuery = window.matchMedia('(max-width: 768px)');
+  const dataSources = [PRIMARY_DATA_SOURCE];
 
   let allRecords = [];
   let searchApplied = false;
   let currentResults = [];
 
-  if (pageDescription) {
-    const labels = DATA_SOURCES.map(source => source.label).join('、');
-    pageDescription.textContent = `「${labels}の山行記録を横断検索できます。」`;
-  }
-
-  if (sourceCheckboxGroup) {
-    DATA_SOURCES.forEach(source => {
-      const label = document.createElement('label');
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.name = 'dataSource';
-      checkbox.value = source.id;
-      checkbox.checked = true;
-      label.append(checkbox, ` ${source.label}`);
-      sourceCheckboxGroup.appendChild(label);
-    });
-  }
-
   // ▼ 各データファイルを読み込んで検索画面を開始する処理
   try {
-    const recordsBySource = await Promise.all(DATA_SOURCES.map(async source => {
+    const configResponse = await fetch(`${BASE_URL}/data/external_members.json`);
+    if (!configResponse.ok) throw new Error('external_members.json');
+    const externalMembers = await configResponse.json();
+    if (!Array.isArray(externalMembers)) {
+      throw new Error('external_members.json must contain an array.');
+    }
+
+    externalMembers.forEach(member => {
+      dataSources.push({
+        id: member.id,
+        label: member.display_name,
+        fileName: member.json_filename,
+        bgColor: member.badge_bg_color,
+        textColor: member.badge_text_color
+      });
+    });
+
+    if (pageDescription) {
+      const labels = dataSources.map(source => source.label).join('、');
+      pageDescription.textContent = `「${labels}の山行記録を横断検索できます。」`;
+    }
+
+    if (sourceCheckboxGroup) {
+      dataSources.forEach(source => {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'dataSource';
+        checkbox.value = source.id;
+        checkbox.checked = true;
+        label.append(checkbox, ` ${source.label}`);
+        sourceCheckboxGroup.appendChild(label);
+      });
+    }
+
+    const recordsBySource = await Promise.all(dataSources.map(async source => {
       const response = await fetch(`${BASE_URL}/data/${source.fileName}`);
       if (!response.ok) throw new Error(source.fileName);
       const records = await response.json();
@@ -299,13 +301,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       [...document.querySelectorAll('input[name="dataSource"]:checked')]
         .map(source => source.value)
     );
-    const sources = DATA_SOURCES
+    const sources = dataSources
       .filter(source => enabledSources.has(source.id))
       .map(source => source.label);
 
     const summaryParts = [];
 
-    if (sources.length !== DATA_SOURCES.length) {
+    if (sources.length !== dataSources.length) {
       summaryParts.push(`対象データ: ${sources.length ? sources.join(' / ') : 'なし'}`);
     }
 
@@ -358,7 +360,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ▼ 山行記録1件分の検索結果カードを作る処理
   function createResultCard(record) {
-    const sourceConfig = DATA_SOURCES.find(source => source.id === record.source);
+    const sourceConfig = dataSources.find(source => source.id === record.source);
 
     const card = document.createElement('a');
 
